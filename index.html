@@ -652,6 +652,40 @@ footer{color:var(--dim);font-size:11.5px;border-top:1px solid var(--line);paddin
 .plup input{position:absolute;inset:0;opacity:0;cursor:pointer}
 button[disabled]{opacity:.45;cursor:not-allowed}
 @media print{.plbar,.plbtns,.plreq summary{display:none}}
+/* ---------------- Planning: daily running screens ---------------- */
+.plhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.plh{margin:0;font-family:"Archivo","Segoe UI",sans-serif;font-size:24px;font-weight:700;color:var(--ink)}
+.plh3{margin:0;font-family:"Archivo","Segoe UI",sans-serif;font-size:18px;font-weight:700;color:var(--ink)}
+.plmono{font-family:"IBM Plex Mono","Consolas",monospace;font-variant-numeric:tabular-nums}
+.plin{font:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:2px;min-width:0}
+.plin.num{width:92px;font-family:"IBM Plex Mono","Consolas",monospace;text-align:right}
+.plin:disabled{opacity:.6}
+.pltiles{display:grid;gap:10px;margin-bottom:14px}
+.pltiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pltile{background:var(--panel);border:1px solid var(--line);padding:11px 14px}
+.pltile.bad{border-top:3px solid var(--overdue)} .pltile.good{border-top:3px solid var(--ontrack)} .pltile.warn{border-top:3px solid var(--watch)}
+.pltile.bad .pltv{color:var(--overdue)}
+.pltl{font-size:10.5px;letter-spacing:.12em;color:var(--mute)}
+.pltv{font-family:"Archivo","Segoe UI",sans-serif;font-size:26px;font-weight:700;color:var(--ink)}
+.plsplit{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.plside{flex:1 1 240px;max-width:290px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line)}
+.plsideb{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:none;border-bottom:1px solid var(--line);
+  border-left:3px solid transparent;border-radius:0;padding:9px 12px;background:var(--panel);color:var(--ink)}
+.plsideb span{display:flex;flex-direction:column}
+.plsideb.done{border-left-color:var(--ontrack)} .plsideb.on{background:var(--panel2);border-left-color:var(--ink)}
+.plmain{flex:999 1 640px;min-width:0}
+.plpanel{margin-bottom:14px}
+.plqa{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.plqa .plin.num{width:84px}
+.plneck td{background:rgba(208,26,69,.06)}
+.plgapbar{position:relative;display:inline-block;vertical-align:middle;width:130px;height:10px;background:var(--panel2);margin-right:8px}
+.plgapbar.wide{width:220px}
+.plgapbar div{height:10px} .plgapbar i{position:absolute;top:-3px;height:16px;border-left:2px solid var(--purchase)}
+.pltime{display:grid;grid-template-columns:190px minmax(0,1fr) 200px;gap:10px;align-items:center;padding:4px 0;font-size:13px}
+.pltime div{display:flex;height:16px} .pltime i{display:block;height:16px}
+.plbtns button.on{color:var(--panel);background:var(--ink);border-color:var(--ink)}
+@media (max-width:760px){.pltiles.four{grid-template-columns:1fr 1fr}.pltime{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -847,7 +881,7 @@ window.onerror=function(msg,src,line,col){
   }catch(e){}
   return false;
 };
-const VERSION='v34 · 8 Dec 2026';
+const VERSION='v36 · 8 Dec 2026';
 
 /* ============================================================
    WHERE THE DATA COMES FROM
@@ -1468,10 +1502,12 @@ function complaintModal(cust){
 }
 
 /* ---------------- section tabs ---------------- */
+/* Production and Follow-ups tabs removed 8 Dec 2026 (not used). Their sections stay
+   in the page, hidden, so nothing that fills them can fail. */
 const TABS=[{k:'overview',n:'Overview'},{k:'timeline',n:'Timeline'},
-            {k:'factory',n:'Factory'},{k:'production',n:'Production'},
+            {k:'factory',n:'Factory'},
             {k:'orders',n:'Orders'},{k:'done',n:'Completed'},
-            {k:'followups',n:'Follow-ups'},{k:'planning',n:'Planning'}];
+            {k:'planning',n:'Planning'}];
 const TABKEY='phf_tab_v1';
 let TAB=jget(TABKEY)||'overview';
 function showTab(k){
@@ -4596,7 +4632,7 @@ const PL=(function(){
   const STAGE={intake:'Intake',review:'Review',planning:'Planning',approved:'Approved',closed:'Shipped',cancelled:'Cancelled'};
   const MATCH={pending:'No photo yet',matched:'Matched, waiting for check',checked:'Checked',rejected:'Wrong photo'};
   const FAM={S:'Scissors',F:'Forceps',C:'Chimti',RF:'Ready finish'};
-  let sb=null, me=null, view='orders', openId=null, booted=false;
+  let sb=null, me=null, view='log', openId=null, booted=false;
   const URLS={};            // photo path -> signed link
   let PEOPLE={};            // id -> name
 
@@ -4661,7 +4697,7 @@ const PL=(function(){
 
   /* ---------------- top bar, sign in ---------------- */
   function bar(){
-    const tabs=[['orders','Orders'],['library','Photo library'],['master','Master data'],['activity','Activity']];
+    const tabs=[['log','Daily log'],['goods','Goods in'],['report','Daily report'],['capacity','Capacity'],['holdups','Bottlenecks'],['orders','Orders'],['library','Photo library'],['master','Setup'],['activity','Activity']];
     return '<div class="plbar"><div class="plnav">'+tabs.map(function(t){
         return '<button data-plv="'+t[0]+'" class="'+(view===t[0]||(view==='order'&&t[0]==='orders')?'on':'')+'">'+t[1]+'</button>';
       }).join('')+'</div><div class="plme">'+esc(me.name)+' · '+esc(DEPT[me.dept]||'')+
@@ -4682,6 +4718,11 @@ const PL=(function(){
     if(!booted){ booted=true; busy('Checking your login…'); me=await loadMe(); if(me&&me.dept) await loadPeople(); }
     if(!me) return loginForm();
     if(!me.dept) return loginForm('You are signed in as '+me.email+', but you are not set up as a PHF user yet. Ask an owner to add you.');
+    if(view==='log') return renderLog();
+    if(view==='goods') return renderGoods();
+    if(view==='report') return renderReport();
+    if(view==='capacity') return renderCapacity();
+    if(view==='holdups') return renderHoldups();
     if(view==='orders') return renderOrders();
     if(view==='order') return renderOrder(openId);
     if(view==='library') return renderLibrary();
@@ -4926,6 +4967,370 @@ const PL=(function(){
       (rows.length?'<table><tbody>'+rows.map(histRow).join('')+'</tbody></table>':'<div class="plnote">Nothing yet.</div>');
   }
 
+  /* =================================================================
+     DAILY RUNNING: daily log, goods in, daily report, capacity,
+     bottleneck analysis. Added 8 Dec 2026.
+     ================================================================= */
+  const FAMS=[['S','Scissors'],['F','Forceps'],['C','Chimti'],['RF','Ready finish']];
+  let LOGDATE=null, WCSEL=1, CAPFAM='S', GOODSDATE=null, REPDATE=null;
+  let CACHE={wc:null,vendors:null,items:null,itemsAt:0};
+  const n0=function(v){ const x=parseFloat(String(v==null?'':v).replace(/,/g,'')); return isFinite(x)?x:NaN; };
+  const f0=function(v){ return isFinite(v)?Math.round(v).toLocaleString('en-GB'):'—'; };
+  function workDaysBetween(a,b){             // working days from date a to date b (Sundays off)
+    const d1=new Date(a+'T00:00:00'), d2=new Date(b+'T00:00:00'); let n=0;
+    for(let d=new Date(d1); d<d2; d.setDate(d.getDate()+1)){ if(d.getDay()!==0) n++; }
+    return n;
+  }
+  async function base(force){
+    const c=client();
+    if(force||!CACHE.wc){
+      const r=await Promise.all([c.from('work_centres').select('*').order('id'),c.from('vendors').select('id,name,processes,active').order('name')]);
+      CACHE.wc=r[0].data||[]; CACHE.vendors=(r[1].data||[]).filter(function(v){return v.active;});
+    }
+    if(force||!CACHE.items||Date.now()-CACHE.itemsAt>120000){
+      const r=await c.from('order_items').select('id,order_id,item_code,description,family,qty,orders!inner(stage,customer_due)')
+        .not('orders.stage','in','(closed,cancelled)').order('order_id').order('line_no').limit(5000);
+      CACHE.items=r.data||[]; CACHE.itemsAt=Date.now();
+    }
+  }
+  const wcName=function(id){ const w=(CACHE.wc||[]).find(function(x){return x.id===id;}); return w?w.name:'?'; };
+  const famName=function(f){ const x=FAMS.find(function(a){return a[0]===f;}); return x?x[1]:(f||''); };
+  function orderOptions(){
+    const ids=Array.from(new Set(CACHE.items.map(function(i){return i.order_id;})));
+    return '<option value="">Order…</option>'+ids.map(function(id){return '<option>'+esc(id)+'</option>';}).join('');
+  }
+  function itemOptions(oid){
+    return '<option value="">Item…</option>'+CACHE.items.filter(function(i){return i.order_id===oid;}).map(function(i){
+      return '<option value="'+i.id+'">'+esc(i.item_code)+' · '+esc((i.description||'').slice(0,40))+' · '+i.qty+' to make</option>'; }).join('');
+  }
+  function vendorOptions(){
+    return '<option value="">Vendor…</option>'+(CACHE.vendors||[]).map(function(v){return '<option value="'+v.id+'">'+esc(v.name)+'</option>';}).join('');
+  }
+  function datePick(id,val){
+    return '<label class="plsmall" style="display:flex;align-items:center;gap:6px">Date<input type="date" id="'+id+'" value="'+val+'" max="'+todayIso()+'" class="plin"></label>';
+  }
+  function tile(label,value,sub,tone){
+    return '<div class="pltile'+(tone?' '+tone:'')+'"><div class="pltl">'+label+'</div><div class="pltv">'+value+'</div><div class="plsmall">'+(sub||'')+'</div></div>';
+  }
+
+  /* ---------------- DAILY LOG ---------------- */
+  async function renderLog(){
+    LOGDATE=LOGDATE||todayIso();
+    busy('Loading the daily log…');
+    await base();
+    const c=client();
+    const r=await Promise.all([
+      c.from('production_log').select('*,order_items(order_id,item_code,description,family,qty),vendors(name)').eq('log_date',LOGDATE).order('entered_at'),
+      c.from('department_days').select('*').eq('log_date',LOGDATE),
+      c.from('day_closes').select('*').eq('log_date',LOGDATE).maybeSingle(),
+      c.from('capacity_steps').select('work_centre_id,pcs_per_day,workers,family')]);
+    const bad=r.find(function(x){return x.error;}); if(bad) return fail(bad.error);
+    const L=r[0].data, D=r[1].data, closed=r[2].data, CAP=r[3].data;
+    const byWc={}; L.forEach(function(e){ (byWc[e.work_centre_id]=byWc[e.work_centre_id]||[]).push(e); });
+    const piecesOf=function(e){ return e.entry_type==='received'&&e.qc_passed!=null?e.qc_passed:e.pieces; };
+    const fam={S:0,F:0,C:0,RF:0};
+    L.forEach(function(e){ if(e.entry_type!=='issued'&&e.order_items) fam[e.order_items.family]=(fam[e.order_items.family]||0)+piecesOf(e); });
+    const logged=CACHE.wc.filter(function(w){return byWc[w.id]||D.some(function(d){return d.work_centre_id===w.id;});}).length;
+    const editable=can('production')&&(!closed||can());
+    const wc=CACHE.wc.find(function(w){return w.id===WCSEL;})||CACHE.wc[0];
+    const mine=byWc[wc.id]||[];
+    const dd=D.find(function(d){return d.work_centre_id===wc.id;});
+    const capW=CAP.filter(function(s){return s.work_centre_id===wc.id&&s.pcs_per_day;});
+    const capTxt=capW.length?capW.map(function(s){return (s.family==='ALL'?'all lines':famName(s.family))+' '+f0(s.pcs_per_day)+' a day'+(s.workers?' with '+s.workers:'');}).join(' · '):'no capacity figure entered yet';
+    const total=mine.filter(function(e){return e.entry_type!=='issued';}).reduce(function(a,e){return a+piecesOf(e);},0);
+    root().innerHTML=bar()+
+      '<div class="plhead"><div><h2 class="plh">Daily log · '+nice(LOGDATE)+'</h2><div class="plsmall">'+logged+' of '+CACHE.wc.length+' departments logged'+
+        (closed?' · <b>day closed</b> by '+esc(name(closed.closed_by))+' '+when(closed.closed_at):' · the day is open')+'</div></div>'+
+        '<div class="plbtns">'+datePick('pllogdate',LOGDATE)+(can('production')&&!closed?'<button data-act="closeday">Close the day</button>':'')+
+        '<button class="quiet" data-plv="report">Daily report</button></div></div>'+
+      '<div class="pltiles four">'+FAMS.map(function(f){return tile(f[1].toUpperCase()+' TODAY',f0(fam[f[0]]),'pieces logged');}).join('')+'</div>'+
+      '<div class="plsplit"><nav class="plside" aria-label="Departments">'+CACHE.wc.map(function(w){
+          const es=byWc[w.id]||[]; const p=es.filter(function(e){return e.entry_type!=='issued';}).reduce(function(a,e){return a+piecesOf(e);},0);
+          const iss=es.filter(function(e){return e.entry_type==='issued';}).reduce(function(a,e){return a+e.pieces;},0);
+          const d=D.find(function(x){return x.work_centre_id===w.id;});
+          return '<button class="plsideb'+(w.id===wc.id?' on':'')+(es.length?' done':'')+'" data-wc="'+w.id+'"><span><b>'+esc(w.name)+'</b><span class="plsmall">'+
+            (es.length?(d&&d.workers_present!=null?d.workers_present+' present · ':'')+es.length+' entr'+(es.length>1?'ies':'y'):'not logged')+'</span></span><span class="plmono">'+(p?f0(p):'')+(iss?' ↗'+f0(iss):'')+'</span></button>';
+        }).join('')+'</nav>'+
+      '<div class="plmain"><div class="card plpanel"><div class="plhead"><div><h3 class="plh3">'+esc(wc.name)+'</h3><div class="plsmall">Capacity: '+esc(capTxt)+'</div></div>'+
+        '<div class="plbtns"><label class="plsmall" style="display:flex;align-items:center;gap:6px">Workers present<input class="plin num" type="number" min="0" id="plworkers" value="'+(dd&&dd.workers_present!=null?dd.workers_present:'')+'"'+(editable?'':' disabled')+'></label>'+
+        '<div style="text-align:right"><div class="pltl">DONE TODAY</div><div class="pltv">'+f0(total)+'</div></div></div></div>'+
+        (mine.length?'<table><thead><tr><th>Order · item</th><th>Entry</th><th style="text-align:right">Pieces</th><th style="text-align:right">QC passed</th><th>Note</th><th>By</th><th></th></tr></thead><tbody>'+mine.map(function(e){
+          const it=e.order_items||{};
+          return '<tr><td class="code">'+esc(it.order_id)+' · '+esc(it.item_code)+'<div class="plsmall">'+esc((it.description||'').slice(0,50))+' · '+esc(famName(it.family))+'</div></td>'+
+            '<td>'+({done:'Done',issued:'Sent to vendor',received:'Back from vendor'}[e.entry_type])+(e.vendors?' · '+esc(e.vendors.name):'')+'</td>'+
+            '<td class="n">'+f0(e.pieces)+'</td><td class="n">'+(e.qc_passed!=null?f0(e.qc_passed):'')+'</td><td>'+esc(e.note||'')+'</td><td class="plsmall">'+esc(name(e.entered_by))+'</td>'+
+            '<td>'+(editable?'<button class="quiet" data-act="dellog" data-id="'+e.id+'">Remove</button>':'')+'</td></tr>';
+        }).join('')+'</tbody></table>':'<div class="plnote">Nothing logged for '+esc(wc.name)+' on this day.</div>')+
+        (editable?'<div class="plform row" style="margin-top:12px">'+
+          '<select id="plorder" class="plin">'+orderOptions()+'</select>'+
+          '<select id="plitem" class="plin"><option value="">Item…</option></select>'+
+          '<select id="pltype" class="plin"><option value="done">Done in this department</option><option value="issued">Sent to a vendor</option><option value="received">Back from a vendor</option></select>'+
+          '<select id="plvendor" class="plin">'+vendorOptions()+'</select>'+
+          '<input id="plpcs" class="plin num" type="number" min="1" placeholder="Pieces">'+
+          '<input id="plqc" class="plin num" style="width:190px" type="number" min="0" placeholder="QC passed (from vendor)">'+
+          '<input id="plnote" class="plin" placeholder="Note (optional)">'+
+          '<button data-act="addlog">Add to the log</button></div>'+
+          '<div class="plsmall">Only open orders are listed. A department cannot log more pieces of an item than the order still needs.</div>':'')+
+      '</div></div></div>';
+  }
+  async function addLog(){
+    const oi=Number(document.getElementById('plitem').value), type=document.getElementById('pltype').value;
+    const pcs=Number(document.getElementById('plpcs').value), qcRaw=document.getElementById('plqc').value;
+    const vendor=Number(document.getElementById('plvendor').value)||null, note=document.getElementById('plnote').value.trim()||null;
+    if(!oi) return fail({message:'Choose the order and the item.'});
+    if(!(pcs>0)) return fail({message:'Enter how many pieces.'});
+    if(type!=='done'&&!vendor) return fail({message:'Choose the vendor.'});
+    const qc=type==='received'&&qcRaw!==''?Number(qcRaw):null;
+    if(qc!=null&&(qc<0||qc>pcs)) return fail({message:'QC passed must be between 0 and the pieces received.'});
+    const item=CACHE.items.find(function(i){return i.id===oi;});
+    const prev=await run(client().from('production_log').select('pieces,entry_type').eq('order_item_id',oi).eq('work_centre_id',WCSEL));
+    if(!prev) return;
+    const sofar=(prev===true?[]:prev).filter(function(e){return e.entry_type===type;}).reduce(function(a,e){return a+e.pieces;},0);
+    if(item&&sofar+pcs>item.qty) return fail({message:wcName(WCSEL)+' has already logged '+sofar+' of '+item.qty+' pieces still to make for '+item.item_code+'. Adding '+pcs+' would go over.'});
+    if(await run(client().from('production_log').insert({log_date:LOGDATE,work_centre_id:WCSEL,order_item_id:oi,entry_type:type,vendor_id:vendor,pieces:pcs,qc_passed:qc,note:note}))) renderLog();
+  }
+
+  /* ---------------- GOODS IN ---------------- */
+  async function renderGoods(){
+    GOODSDATE=GOODSDATE||todayIso();
+    busy('Loading goods in…');
+    await base();
+    const c=client(), month=GOODSDATE.slice(0,8)+'01';
+    const r=await Promise.all([
+      c.from('receipts').select('*,order_items(order_id,item_code,description,family),vendors(name)').eq('received_on',GOODSDATE).order('created_at'),
+      c.from('receipts').select('vendor_id,qty_received,qty_good,qty_rejected,qa_status,vendors(name)').gte('received_on',month).lte('received_on',GOODSDATE)]);
+    const bad=r.find(function(x){return x.error;}); if(bad) return fail(bad.error);
+    const R=r[0].data, M=r[1].data;
+    const sum=function(a,k){return a.reduce(function(s,x){return s+(x[k]||0);},0);};
+    const waiting=R.filter(function(x){return x.qa_status==='waiting';});
+    const vend={}; M.forEach(function(x){ const k=x.vendors?x.vendors.name:'(no vendor)'; const v=vend[k]=vend[k]||{in:0,ok:0,no:0,w:0};
+      v.in+=x.qty_received||0; if(x.qa_status==='done'){v.ok+=x.qty_good||0; v.no+=x.qty_rejected||0;} else v.w+=x.qty_received||0; });
+    const qa=can('quality');
+    root().innerHTML=bar()+
+      '<div class="plhead"><div><h2 class="plh">Goods in · '+nice(GOODSDATE)+'</h2><div class="plsmall">Purchase records what arrived · QA records what passed · only passed pieces count toward targets</div></div>'+
+        '<div class="plbtns">'+datePick('plgoodsdate',GOODSDATE)+'</div></div>'+
+      '<div class="pltiles four">'+tile('RECEIVED',f0(sum(R,'qty_received')),R.length+' deliver'+(R.length===1?'y':'ies'))+
+        tile('PASSED QA · COUNTS',f0(sum(R.filter(function(x){return x.qa_status==='done';}),'qty_good')),'added to Purchase’s progress','good')+
+        tile('REJECTED BY QA',f0(sum(R,'qty_rejected')),'back to the vendor','bad')+
+        tile('WAITING FOR QA',f0(sum(waiting,'qty_received')),waiting.length+' deliver'+(waiting.length===1?'y':'ies'),waiting.length?'warn':'')+'</div>'+
+      (can('purchase')?'<div class="card plpanel"><h3 class="plh3">Record a delivery</h3><div class="plform row">'+
+        '<select id="gvendor" class="plin">'+vendorOptions()+'</select><select id="gorder" class="plin">'+orderOptions()+'</select>'+
+        '<select id="gitem" class="plin"><option value="">Item…</option></select>'+
+        '<select id="gtype" class="plin"><option value="forging">Forging</option><option value="semi">Semi-finished</option><option value="finished">Ready finished</option><option value="service">Vendor work returned</option></select>'+
+        '<input id="gqty" class="plin num" type="number" min="1" placeholder="Pieces received"><input id="gnote" class="plin" placeholder="Note (optional)">'+
+        '<button data-act="addgoods">Record delivery</button></div>'+
+        (CACHE.vendors.length?'':'<div class="plsmall">No vendors yet. Add them in Setup first.</div>')+'</div>':'')+
+      (R.length?'<table><thead><tr><th>Time</th><th>Vendor</th><th>Order · item</th><th>Bought as</th><th style="text-align:right">Received</th><th>QA result</th><th style="text-align:right">Counts</th><th></th></tr></thead><tbody>'+R.map(function(x){
+          const it=x.order_items||{}; const t=new Date(x.created_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+          const res=x.qa_status==='waiting'
+            ?(qa?'<div class="plqa"><input class="plin num" type="number" min="0" placeholder="Passed" id="qp'+x.id+'"><input class="plin num" type="number" min="0" style="width:96px" placeholder="Rejected" id="qr'+x.id+'"><input class="plin" placeholder="Why rejected" id="qw'+x.id+'"><button data-act="saveqa" data-id="'+x.id+'" data-rec="'+x.qty_received+'">Save QA</button></div>':'<span class="plchip watch">Waiting for QA</span>')
+            :'<span class="plchip '+(x.qty_rejected?'overdue':'ontrack')+'">'+(x.qty_rejected?x.qty_rejected+' rejected':'All passed')+'</span> <span class="plsmall">'+[esc(x.qa_reason||''),esc(name(x.qa_by)||'')].filter(Boolean).join(' · ')+'</span>';
+          return '<tr><td class="plmono">'+t+'</td><td>'+esc(x.vendors?x.vendors.name:'')+'</td><td class="code">'+esc(it.order_id||'')+' · '+esc(it.item_code||'')+'<div class="plsmall">'+esc((it.description||'').slice(0,46))+'</div></td>'+
+            '<td>'+esc(x.bought_as||'')+'</td><td class="n">'+f0(x.qty_received)+'</td><td>'+res+'</td><td class="n"><b>'+(x.qa_status==='done'?f0(x.qty_good):'0')+'</b></td>'+
+            '<td>'+(can()?'<button class="quiet" data-act="delgoods" data-id="'+x.id+'">Remove</button>':'')+'</td></tr>';
+        }).join('')+'</tbody></table>':'<div class="plnote">No deliveries recorded on this day.</div>')+
+      '<div class="shead" style="margin-top:20px"><h2>Vendor record · this month so far</h2></div>'+
+      (Object.keys(vend).length?'<table><thead><tr><th>Vendor</th><th style="text-align:right">Received</th><th style="text-align:right">Passed</th><th style="text-align:right">Rejected</th><th style="text-align:right">Pass rate</th><th style="text-align:right">Waiting QA</th></tr></thead><tbody>'+
+        Object.keys(vend).sort().map(function(k){ const v=vend[k], chk=v.ok+v.no;
+          return '<tr><td>'+esc(k)+'</td><td class="n">'+f0(v.in)+'</td><td class="n">'+f0(v.ok)+'</td><td class="n">'+f0(v.no)+'</td><td class="n"><b style="color:var('+(chk&&v.ok/chk<.9?'--overdue':'--ontrack')+')">'+(chk?Math.round(v.ok/chk*100)+'%':'—')+'</b></td><td class="n">'+f0(v.w)+'</td></tr>'; }).join('')+'</tbody></table>'
+      :'<div class="plnote">No deliveries this month yet.</div>');
+  }
+
+  /* ---------------- DAILY REPORT ---------------- */
+  async function reportData(date){
+    await base();
+    const c=client();
+    const r=await Promise.all([
+      c.from('production_log').select('*,order_items(order_id,item_code,family,orders(customer_due))').eq('log_date',date),
+      c.from('department_days').select('*').eq('log_date',date),
+      c.from('capacity_steps').select('id,work_centre_id,family,pcs_per_day'),
+      c.from('capacity_wages').select('*'),
+      c.from('receipts').select('*,vendors(name)').eq('received_on',date),
+      c.from('day_closes').select('*').eq('log_date',date).maybeSingle(),
+      c.from('orders').select('id,customer_due,stage').not('stage','in','(closed,cancelled)')]);
+    const bad=r.find(function(x){return x.error;}); if(bad) throw bad.error;
+    return {L:r[0].data,D:r[1].data,CAP:r[2].data,W:r[3].data,G:r[4].data,closed:r[5].data,O:r[6].data};
+  }
+  function reportHtml(date,d){
+    const own=can();
+    const pcs=function(e){ return e.entry_type==='received'&&e.qc_passed!=null?e.qc_passed:e.pieces; };
+    const rows=CACHE.wc.map(function(w){
+      const es=d.L.filter(function(e){return e.work_centre_id===w.id;});
+      const f={S:0,F:0,C:0,RF:0}; let issued=0;
+      es.forEach(function(e){ if(e.entry_type==='issued') issued+=e.pieces; else f[e.order_items.family]=(f[e.order_items.family]||0)+pcs(e); });
+      const tot=f.S+f.F+f.C+f.RF;
+      const dd=d.D.find(function(x){return x.work_centre_id===w.id;});
+      const steps=d.CAP.filter(function(s){return s.work_centre_id===w.id;});
+      const cap=steps.reduce(function(a,s){return a+(s.pcs_per_day||0);},0);
+      const wages=steps.reduce(function(a,s){ const x=d.W.find(function(q){return q.step_id===s.id;}); return a+(x?Number(x.daily_wages):0);},0);
+      return {w:w,f:f,tot:tot,issued:issued,logged:es.length>0||!!dd,workers:dd&&dd.workers_present!=null?dd.workers_present:'—',cap:cap,wages:wages};
+    });
+    const moved=rows.reduce(function(a,x){return a+x.tot;},0);
+    const G=d.G, gin=G.reduce(function(a,x){return a+(x.qty_received||0);},0), gok=G.filter(function(x){return x.qa_status==='done';}).reduce(function(a,x){return a+(x.qty_good||0);},0);
+    const byOrder={}; d.L.forEach(function(e){ const k=e.order_items.order_id+'|'+e.work_centre_id+'|'+e.entry_type; byOrder[k]=(byOrder[k]||0)+pcs(e); });
+    const worked=new Set(d.L.map(function(e){return e.order_items.order_id;}));
+    const late=d.O.filter(function(o){return o.customer_due&&o.customer_due<date&&!worked.has(o.id);});
+    const vend={}; G.forEach(function(x){ const k=x.vendors?x.vendors.name:'(no vendor)'; const v=vend[k]=vend[k]||{in:0,ok:0,no:0,w:0};
+      v.in+=x.qty_received||0; if(x.qa_status==='done'){v.ok+=x.qty_good||0;v.no+=x.qty_rejected||0;} else v.w+=x.qty_received||0; });
+    const notLogged=rows.filter(function(x){return !x.logged;});
+    const td='style="padding:4px 5px;border-bottom:1px solid #C4CED8"', tn='style="padding:4px 5px;border-bottom:1px solid #C4CED8;text-align:right;font-family:IBM Plex Mono,Consolas,monospace"';
+    const th='style="padding:4px 5px;border-bottom:1.5px solid #10171E;text-align:left;font-size:10px;letter-spacing:.05em;color:#4E5D6B"';
+    const thr='style="padding:4px 5px;border-bottom:1.5px solid #10171E;text-align:right;font-size:10px;letter-spacing:.05em;color:#4E5D6B"';
+    const h3=function(t){return '<div style="font-family:Archivo,sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.14em;margin:14px 0 5px">'+t+'</div>';};
+    return '<div class="plreport" style="max-width:760px;background:#fff;color:#10171E;font-family:IBM Plex Sans,Segoe UI,sans-serif;font-size:12px;padding:28px 32px;border:1px solid #D3DBE3">'+
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #10171E;padding-bottom:8px">'+
+        '<div><img src="logo.png" alt="Professional" style="height:32px"><div style="font-size:10px;letter-spacing:.16em;color:#4E5D6B;margin-top:3px">PROFESSIONAL HOSPITAL FURNISHERS · SIALKOT</div></div>'+
+        '<div style="text-align:right"><div style="font-family:Archivo,sans-serif;font-size:19px;font-weight:800;letter-spacing:.06em">DAILY FACTORY REPORT</div><div style="font-size:14px;font-weight:600">'+nice(date)+'</div>'+
+        '<div style="color:#4E5D6B">'+(own?'Owners’ copy · shows costs':'Managers’ copy')+' · '+(d.closed?'day closed by '+esc(name(d.closed.closed_by)):'day not closed yet')+'</div></div></div>'+
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #10171E;margin-top:10px">'+
+        [['DEPARTMENTS LOGGED',(rows.length-notLogged.length)+' of '+rows.length,notLogged.length],['PIECES MOVED ON',f0(moved)],['GOODS IN · PASSED QA',f0(gok)+' of '+f0(gin)],['ORDERS PAST DATE, NO WORK TODAY',String(late.length),late.length]].map(function(x,i){
+          return '<div style="padding:7px 9px;'+(i<3?'border-right:1px solid #C4CED8':'')+'"><div style="font-size:9.5px;color:#4E5D6B;letter-spacing:.06em">'+x[0]+'</div><div style="font-size:15px;font-weight:700;color:'+(x[2]?'#A3102F':'#10171E')+'">'+x[1]+'</div></div>'; }).join('')+'</div>'+
+      h3('1 · DEPARTMENTS')+
+      '<table style="width:100%;border-collapse:collapse;font-size:11.5px"><thead><tr><th '+th+'>DEPARTMENT</th><th '+thr+'>WORKERS</th><th '+thr+'>SCISSORS</th><th '+thr+'>FORCEPS</th><th '+thr+'>CHIMTI</th><th '+thr+'>READY FIN.</th><th '+thr+'>TOTAL</th><th '+thr+'>CAPACITY</th>'+(own?'<th '+thr+'>COST / PC</th>':'')+'</tr></thead><tbody>'+
+        rows.map(function(x){ const pct=x.cap&&x.tot?' · '+Math.round(x.tot/x.cap*100)+'%':'';
+          return '<tr><td '+td+'><b>'+esc(x.w.name)+'</b>'+(x.issued?' <span style="color:#4E5D6B">(sent out '+f0(x.issued)+')</span>':'')+'</td><td '+tn+'>'+x.workers+'</td>'+
+            ['S','F','C','RF'].map(function(k){return '<td '+tn+'>'+(x.f[k]?f0(x.f[k]):'')+'</td>';}).join('')+
+            '<td '+tn+'><b style="color:'+(x.logged?'#10171E':'#A3102F')+'">'+(x.logged?f0(x.tot):'not logged')+'</b></td><td '+tn+'>'+(x.cap?f0(x.cap)+pct:'—')+'</td>'+
+            (own?'<td '+tn+'>'+(x.wages&&x.tot?'Rs '+(x.wages/x.tot).toFixed(2):'—')+'</td>':'')+'</tr>'; }).join('')+'</tbody></table>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'+
+        '<div>'+h3('2 · WORK BY ORDER')+(Object.keys(byOrder).length?'<table style="width:100%;border-collapse:collapse;font-size:11.5px"><tbody>'+Object.keys(byOrder).sort().map(function(k){
+            const p=k.split('|'); return '<tr><td style="padding:4px 5px;border-bottom:1px solid #C4CED8;font-family:IBM Plex Mono,monospace">'+esc(p[0])+'</td><td '+td+'>'+esc(wcName(Number(p[1])))+(p[2]==='issued'?' · sent out':p[2]==='received'?' · back, passed':'')+'</td><td '+tn+'>'+f0(byOrder[k])+'</td></tr>'; }).join('')+'</tbody></table>':'<div style="color:#4E5D6B">Nothing logged.</div>')+'</div>'+
+        '<div>'+h3('3 · GOODS IN AND QA')+(Object.keys(vend).length?'<table style="width:100%;border-collapse:collapse;font-size:11.5px"><thead><tr><th '+th+'>VENDOR</th><th '+thr+'>IN</th><th '+thr+'>PASSED</th><th '+thr+'>REJECTED</th></tr></thead><tbody>'+
+            Object.keys(vend).sort().map(function(k){const v=vend[k]; return '<tr><td '+td+'>'+esc(k)+'</td><td '+tn+'>'+f0(v.in)+'</td><td '+tn+'>'+(v.w&&!v.ok&&!v.no?'waiting':f0(v.ok))+'</td><td '+tn+'>'+f0(v.no)+'</td></tr>';}).join('')+'</tbody></table>':'<div style="color:#4E5D6B">No deliveries.</div>')+'</div></div>'+
+      h3('4 · NEEDS ATTENTION')+'<ul style="margin:0;padding-left:18px;line-height:1.6">'+
+        (notLogged.length?'<li><b>Not logged:</b> '+notLogged.map(function(x){return esc(x.w.name);}).join(', ')+'.</li>':'')+
+        rows.filter(function(x){return x.cap&&x.tot>0&&x.tot<x.cap*0.7;}).map(function(x){return '<li><b>'+esc(x.w.name)+'</b> finished '+f0(x.tot)+' of '+f0(x.cap)+' ('+Math.round(x.tot/x.cap*100)+'%).</li>';}).join('')+
+        Object.keys(vend).filter(function(k){const v=vend[k];return v.no&&v.no/(v.ok+v.no)>0.1;}).map(function(k){const v=vend[k];return '<li><b>'+esc(k)+':</b> '+v.no+' of '+(v.ok+v.no)+' rejected by QA.</li>';}).join('')+
+        (late.length?'<li><b>Past customer date, no work today:</b> '+late.slice(0,14).map(function(o){return esc(o.id);}).join(', ')+(late.length>14?' and '+(late.length-14)+' more':'')+'.</li>':'')+
+      '</ul>'+
+      '<div style="border:1px solid #10171E;min-height:90px;padding:7px 9px;margin-top:14px"><div style="font-size:9.5px;letter-spacing:.06em;color:#4E5D6B">PRODUCTION MANAGER’S NOTES</div></div>'+
+      '<div style="display:flex;justify-content:space-between;color:#4E5D6B;font-size:10px;border-top:1px solid #C4CED8;padding-top:5px;margin-top:10px"><span>Printed from the PHF production board · Planning</span><span>'+new Date().toLocaleString('en-GB')+'</span></div></div>';
+  }
+  async function renderReport(){
+    REPDATE=REPDATE||todayIso();
+    busy('Building the daily report…');
+    let d; try{ d=await reportData(REPDATE); }catch(e){ return fail(e); }
+    root().innerHTML=bar()+'<div class="plhead"><h2 class="plh">Daily factory report</h2><div class="plbtns">'+datePick('plrepdate',REPDATE)+'<button data-act="printreport">Print</button></div></div>'+reportHtml(REPDATE,d);
+  }
+  function printReport(){
+    const el=document.querySelector('#plan .plreport'); if(!el) return;
+    const w=window.open('','_blank'); if(!w) return fail({message:'The browser blocked the print window. Allow pop-ups for this page.'});
+    w.document.write('<!doctype html><html><head><title>Daily factory report '+REPDATE+'</title><base href="'+location.href+'">'+
+      '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;600&display=swap">'+
+      '<style>@page{size:A4;margin:12mm}body{margin:0}.plreport{border:none!important;padding:0!important;max-width:none!important}</style></head><body>'+el.outerHTML+'</body></html>');
+    w.document.close(); setTimeout(function(){ w.focus(); w.print(); },600);
+  }
+
+  /* ---------------- CAPACITY ---------------- */
+  async function renderCapacity(){
+    busy('Loading capacity…');
+    const c=client();
+    const r=await Promise.all([c.from('capacity_steps').select('*').in('family',[CAPFAM,'ALL']).order('family').order('seq'),
+      c.from('capacity_wages').select('*'), c.from('line_settings').select('*').eq('family',CAPFAM).maybeSingle()]);
+    const bad=r.find(function(x){return x.error;}); if(bad) return fail(bad.error);
+    const steps=r[0].data.sort(function(a,b){ return (a.family==='ALL')-(b.family==='ALL')||a.seq-b.seq; });
+    const W={}; r[1].data.forEach(function(x){W[x.step_id]=Number(x.daily_wages);});
+    const ls=r[2].data||{};
+    const own=can(), ed=can('production');
+    const arrive=n0(ls.arrive_per_day), pile=n0(ls.waiting_pile);
+    const known=steps.filter(function(s){return n0(s.pcs_per_day)>0;});
+    const low=known.length?known.reduce(function(a,b){return Number(b.pcs_per_day)<Number(a.pcs_per_day)?b:a;}):null;
+    const rate=low?Number(low.pcs_per_day):NaN;
+    const scale=Math.max(isFinite(arrive)?arrive:0, ...known.map(function(s){return Number(s.pcs_per_day);}))*1.1||1;
+    const costs=known.filter(function(s){return W[s.id]>0;});
+    const cpp=costs.reduce(function(a,s){return a+W[s.id]/Number(s.pcs_per_day);},0);
+    const inp=function(s,f,ph){ return '<input class="plin num" data-cap="'+s.id+'" data-f="'+f+'" value="'+(s[f]==null?'':s[f])+'" placeholder="'+ph+'"'+(ed?'':' disabled')+'>'; };
+    root().innerHTML=bar()+
+      '<div class="plhead"><div><h2 class="plh">Capacity</h2><div class="plsmall">Type a figure and press Enter or click away: it is saved and every result below is worked out again. '+(own?'Daily wages are seen by owners only.':'')+'</div></div>'+
+        '<div class="plbtns">'+FAMS.map(function(f){return '<button class="'+(f[0]===CAPFAM?'on':'')+'" data-capfam="'+f[0]+'">'+f[1]+'</button>';}).join('')+'</div></div>'+
+      '<div class="pltiles four">'+tile('LINE CAN FINISH',low?f0(rate):'—','pieces a day',low?'bad':'')+
+        tile('BOTTLENECK',low?esc(low.name):'enter figures',low?(isFinite(arrive)&&arrive>rate?'short by '+f0(arrive-rate)+' a day against arrivals':'keeps up with arrivals'):known.length+' of '+steps.length+' steps have a figure')+
+        tile('DAYS TO CLEAR WAITING PILE',low&&pile>0?f0(Math.ceil(pile/rate)):'—','working days at the current pace')+
+        tile('WAGE COST PER PIECE',own&&costs.length?'Rs '+cpp.toFixed(2):'—',own?(costs.length+' of '+known.length+' steps have wages'):'owners only')+'</div>'+
+      '<div class="card plpanel plbtns"><label class="plsmall" style="display:flex;align-items:center;gap:6px">Pieces arriving a day<input class="plin num" data-line="arrive_per_day" value="'+(ls.arrive_per_day==null?'':ls.arrive_per_day)+'"'+(ed?'':' disabled')+'></label>'+
+        '<label class="plsmall" style="display:flex;align-items:center;gap:6px">Pieces waiting in the line<input class="plin num" data-line="waiting_pile" value="'+(ls.waiting_pile==null?'':ls.waiting_pile)+'"'+(ed?'':' disabled')+'></label>'+
+        '<span class="plsmall">'+esc(ls.note||'')+'</span></div>'+
+      '<table><thead><tr><th>Step</th><th>Workers</th><th>Pieces a day</th>'+(own?'<th>Daily wages, Rs</th>':'')+'<th style="text-align:right">Per worker</th><th style="width:240px">Against what arrives</th>'+(own?'<th style="text-align:right">Cost / piece</th>':'')+'<th>Last changed</th></tr></thead><tbody>'+
+        steps.map(function(s){ const p=n0(s.pcs_per_day), w=n0(s.workers), has=p>0, neck=low&&s.id===low.id;
+          const gap=has&&isFinite(arrive)?p-arrive:NaN;
+          return '<tr'+(neck?' class="plneck"':'')+'><td><b>'+esc(s.name)+'</b><div class="plsmall">'+(s.family==='ALL'?'shared by all lines':s.kind==='vendor'?'vendor':'')+(s.note?' · '+esc(s.note):'')+'</div></td>'+
+            '<td>'+inp(s,'workers','')+'</td><td>'+inp(s,'pcs_per_day','enter')+'</td>'+
+            (own?'<td><input class="plin num" data-wage="'+s.id+'" value="'+(W[s.id]!=null?W[s.id]:'')+'" placeholder="Rs"></td>':'')+
+            '<td class="n">'+(has&&w>0?f0(p/w):'—')+'</td>'+
+            '<td><div class="plgapbar"><div style="width:'+(has?(p/scale*100).toFixed(1):0)+'%;background:var('+(neck?'--overdue':gap<0?'--behind':'--ontrack')+')"></div>'+(isFinite(arrive)?'<i style="left:'+(arrive/scale*100).toFixed(1)+'%"></i>':'')+'</div>'+
+              '<span class="plsmall" style="color:var('+(neck?'--overdue':gap<0?'--behind':'--mute')+')">'+(!has?'no figure yet':!isFinite(gap)?f0(p)+' a day':gap>=0?f0(gap)+' spare':'short by '+f0(-gap))+(neck?' · BOTTLENECK':'')+'</span></td>'+
+            (own?'<td class="n">'+(has&&W[s.id]>0?'Rs '+(W[s.id]/p).toFixed(2):'—')+'</td>':'')+
+            '<td class="plsmall">'+esc(name(s.updated_by)||'')+' '+when(s.updated_at)+'</td></tr>'; }).join('')+'</tbody></table>'+
+      (ed?'<div class="plbtns" style="margin-top:10px"><button class="quiet" data-act="addstep">Add a step to '+esc(famName(CAPFAM))+'</button></div>':'')+
+      '<div class="card plpanel" style="margin-top:14px"><b>What the numbers mean.</b> <span class="plsmall" style="font-size:12.5px">Capacity: pieces a step can finish in a normal day. Bottleneck: the slowest step; the line can never go faster than it. Spare: the step is faster than what arrives, so adding people there changes nothing. Cost per piece: the step’s daily wages ÷ its pieces a day. A blank step is ignored until it has a figure. Shared steps are entered once and show on every line.</span></div>';
+  }
+  async function saveCap(el){
+    const v=el.value.trim(), num=v===''?null:n0(v);
+    if(v!==''&&!isFinite(num)) return fail({message:'Enter a number.'});
+    let p;
+    if(el.dataset.cap){ const upd={}; upd[el.dataset.f]=num; upd.updated_by=me.id; upd.updated_at=new Date().toISOString(); p=client().from('capacity_steps').update(upd).eq('id',Number(el.dataset.cap)); }
+    else if(el.dataset.wage){ p=num==null?client().from('capacity_wages').delete().eq('step_id',Number(el.dataset.wage))
+        :client().from('capacity_wages').upsert({step_id:Number(el.dataset.wage),daily_wages:num,updated_by:me.id,updated_at:new Date().toISOString()}); }
+    else if(el.dataset.line){ const upd={}; upd[el.dataset.line]=num; upd.updated_by=me.id; upd.updated_at=new Date().toISOString(); p=client().from('line_settings').update(upd).eq('family',CAPFAM); }
+    if(p&&await run(p)) renderCapacity();
+  }
+
+  /* ---------------- BOTTLENECK ANALYSIS ---------------- */
+  let HOLDFAM='all';
+  async function renderHoldups(){
+    busy('Working out where lots are held up…');
+    await base();
+    const c=client();
+    const r=await Promise.all([c.from('production_log').select('order_item_id,work_centre_id,entry_type,pieces,qc_passed,log_date').order('log_date').limit(20000),
+      c.from('capacity_steps').select('family,seq,work_centre_id').not('work_centre_id','is',null)]);
+    const bad=r.find(function(x){return x.error;}); if(bad) return fail(bad.error);
+    const L=r[0].data, CAP=r[1].data, today=todayIso();
+    const route=function(fam){ const s=CAP.filter(function(x){return x.family===fam;}).sort(function(a,b){return a.seq-b.seq;}).concat(CAP.filter(function(x){return x.family==='ALL';}).sort(function(a,b){return a.seq-b.seq;}));
+      const out=[]; s.forEach(function(x){ if(out.indexOf(x.work_centre_id)<0) out.push(x.work_centre_id); }); return out; };
+    const items={}; CACHE.items.forEach(function(i){ items[i.id]=i; });
+    const per={}; L.forEach(function(e){ const it=items[e.order_item_id]; if(!it) return;
+      const p=per[e.order_item_id]=per[e.order_item_id]||{}; const s=p[e.work_centre_id]=p[e.work_centre_id]||{done:0,issued:0,dates:[]};
+      if(e.entry_type==='issued') s.issued+=e.pieces; else s.done+=(e.entry_type==='received'&&e.qc_passed!=null?e.qc_passed:e.pieces);
+      s.dates.push(e.log_date); });
+    const queue={}, idle=[], time={};
+    Object.keys(per).forEach(function(id){ const it=items[id]; if(HOLDFAM!=='all'&&it.family!==HOLDFAM) return;
+      const rt=route(it.family), p=per[id]; let lastDate=null, where=null;
+      rt.forEach(function(wc,k){ const s=p[wc]; if(s) s.dates.sort();
+        if(k>0){ const prev=p[rt[k-1]]; const out=prev?prev.done:0, inn=s?s.done+s.issued:0, wait=Math.max(0,out-inn);
+          if(wait>0){ const q=queue[wc]=queue[wc]||{pcs:0,items:0,oldest:0,sumDays:0}; const since=prev.dates[prev.dates.length-1]; const days=workDaysBetween(since,today);
+            q.pcs+=wait; q.items++; q.sumDays+=days; q.oldest=Math.max(q.oldest,days); if(!where) where={wc:wc,pcs:wait}; }
+          if(prev&&s){ const t=time[wc]=time[wc]||{n:0,wait:0,work:0}; t.n++; t.wait+=Math.max(0,workDaysBetween(prev.dates[prev.dates.length-1],s.dates[0])); t.work+=new Set(s.dates).size; } }
+        if(s){ if(s.issued>s.done){ const q=queue['v'+wc]=queue['v'+wc]||{pcs:0,items:0,oldest:0,sumDays:0,vendor:wc}; const days=workDaysBetween(s.dates[s.dates.length-1],today); q.pcs+=s.issued-s.done; q.items++; q.sumDays+=days; q.oldest=Math.max(q.oldest,days); if(!where) where={wc:wc,pcs:s.issued-s.done,vendor:true}; }
+          const l=s.dates[s.dates.length-1]; if(!lastDate||l>lastDate) lastDate=l; } });
+      const finished=(p[rt[rt.length-1]]||{done:0}).done>=it.qty;
+      if(!finished&&lastDate){ const d=workDaysBetween(lastDate,today); if(d>=3) idle.push({it:it,days:d,last:lastDate,where:where}); } });
+    const qs=Object.keys(queue).map(function(k){ const q=queue[k]; q.name=q.vendor?wcName(q.vendor)+' (out with vendors)':wcName(Number(k)); return q; }).sort(function(a,b){return b.pcs-a.pcs;});
+    const maxQ=qs.length?qs[0].pcs:1;
+    const ts=Object.keys(time).map(function(k){ const t=time[k]; return {name:wcName(Number(k)),wait:t.wait/t.n,work:t.work/t.n}; });
+    const maxT=Math.max(1,...ts.map(function(t){return t.wait+t.work;}));
+    const totW=ts.reduce(function(a,t){return a+t.wait;},0), totK=ts.reduce(function(a,t){return a+t.work;},0);
+    idle.sort(function(a,b){return b.days-a.days;});
+    root().innerHTML=bar()+
+      '<div class="plhead"><div><h2 class="plh">Bottleneck analysis</h2><div class="plsmall">Worked out from the daily log: where pieces wait between steps, and how long lots sit idle.</div></div>'+
+        '<div class="plbtns"><button class="'+(HOLDFAM==='all'?'on':'')+'" data-holdfam="all">All lines</button>'+FAMS.map(function(f){return '<button class="'+(HOLDFAM===f[0]?'on':'')+'" data-holdfam="'+f[0]+'">'+f[1]+'</button>';}).join('')+'</div></div>'+
+      (!L.length?'<div class="impwarn" style="margin-bottom:14px">The daily log has no entries yet. This page fills in as Shahzaib logs each day; after 2 to 4 weeks it shows a reliable picture.</div>':'')+
+      '<div class="pltiles four">'+tile('PIECES WAITING BETWEEN STEPS',f0(qs.reduce(function(a,q){return a+q.pcs;},0)),qs.reduce(function(a,q){return a+q.items;},0)+' item lines')+
+        tile('ITEM LINES IDLE 3+ WORKING DAYS',String(idle.length),'no entry in the log',idle.length?'bad':'')+
+        tile('TIME SPENT WAITING',totW+totK>0?Math.round(totW/(totW+totK)*100)+'%':'—','between steps, average',totW>totK?'bad':'')+
+        tile('WORST HOLD-UP',qs.length?esc(qs[0].name):'—',qs.length?f0(qs[0].pcs)+' pieces waiting':'')+'</div>'+
+      '<div class="shead"><h2>Where work is waiting now</h2><span>pieces finished by the step before, not yet taken up by this step</span></div>'+
+      (qs.length?'<table><thead><tr><th>Waiting for</th><th style="width:320px">Pieces waiting</th><th style="text-align:right">Item lines</th><th style="text-align:right">Average wait</th><th style="text-align:right">Oldest</th></tr></thead><tbody>'+qs.map(function(q,i){
+          return '<tr><td><b>'+esc(q.name)+'</b></td><td><div class="plgapbar wide"><div style="width:'+(q.pcs/maxQ*100).toFixed(1)+'%;background:var('+(i===0?'--overdue':'--done')+')"></div></div> <span class="plmono">'+f0(q.pcs)+'</span></td>'+
+            '<td class="n">'+q.items+'</td><td class="n">'+(q.sumDays/q.items).toFixed(1)+' days</td><td class="n">'+q.oldest+' days</td></tr>'; }).join('')+'</tbody></table>':'<div class="plnote">Nothing waiting yet.</div>')+
+      '<div class="shead" style="margin-top:20px"><h2>Where the time goes</h2><span>average working days at each step: being worked on against waiting to start</span></div>'+
+      (ts.length?ts.map(function(t){ return '<div class="pltime"><span>'+esc(t.name)+'</span><div><i style="width:'+(t.work/maxT*100).toFixed(1)+'%;background:var(--ontrack)"></i><i style="width:'+(t.wait/maxT*100).toFixed(1)+'%;background:var(--overdue);opacity:.45"></i></div><span class="plmono">'+t.work.toFixed(1)+' work · '+t.wait.toFixed(1)+' waiting</span></div>'; }).join('')
+        :'<div class="plnote">Needs at least two steps logged for the same item.</div>')+
+      '<div class="shead" style="margin-top:20px"><h2>Held up longest</h2><span>item lines with no log entry for 3 or more working days</span></div>'+
+      (idle.length?'<table><thead><tr><th>Order · item</th><th>Waiting for</th><th>Last entry</th><th style="text-align:right">Idle</th><th>Customer date</th></tr></thead><tbody>'+idle.slice(0,40).map(function(x){
+          return '<tr><td class="code">'+esc(x.it.order_id)+' · '+esc(x.it.item_code)+'</td><td>'+(x.where?esc(wcName(x.where.wc))+(x.where.vendor?' (vendor)':'')+' · '+f0(x.where.pcs)+' pcs':'—')+'</td>'+
+            '<td>'+nice(x.last)+'</td><td class="n" style="color:var(--overdue)"><b>'+x.days+' days</b></td><td>'+nice(x.it.orders&&x.it.orders.customer_due)+'</td></tr>'; }).join('')+'</tbody></table>':'<div class="plnote">No idle item lines.</div>');
+  }
+
   /* ---------------- actions ---------------- */
   async function act(a,t){
     const c=client(); const id=t.dataset.id?Number(t.dataset.id):null;
@@ -4983,6 +5388,29 @@ const PL=(function(){
       if(await run(c.from('orders').update(upd).eq('id',openId))) render();
       return;
     }
+    if(a==='addlog') return addLog();
+    if(a==='dellog'){ if(confirm('Remove this entry from the log?')&&await run(c.from('production_log').delete().eq('id',id))) renderLog(); return; }
+    if(a==='closeday'){ if(!confirm('Close '+nice(LOGDATE)+'? Entries can then be changed only by an owner.')) return;
+      if(await run(c.from('day_closes').insert({log_date:LOGDATE}))) renderLog(); return; }
+    if(a==='addgoods'){
+      const oi=Number(document.getElementById('gitem').value), v=Number(document.getElementById('gvendor').value)||null, q=Number(document.getElementById('gqty').value);
+      if(!v) return fail({message:'Choose the vendor.'}); if(!oi) return fail({message:'Choose the order and the item.'}); if(!(q>0)) return fail({message:'Enter how many pieces arrived.'});
+      if(await run(c.from('receipts').insert({received_on:GOODSDATE,order_item_id:oi,vendor_id:v,bought_as:document.getElementById('gtype').value,qty_received:q,qty_good:0,note:document.getElementById('gnote').value.trim()||null}))) renderGoods();
+      return; }
+    if(a==='saveqa'){
+      const ok=Number(document.getElementById('qp'+id).value||0), no=Number(document.getElementById('qr'+id).value||0), why=document.getElementById('qw'+id).value.trim();
+      if(ok+no!==Number(t.dataset.rec)) return fail({message:'Passed plus rejected must equal the '+t.dataset.rec+' pieces received.'});
+      if(no>0&&!why) return fail({message:'Write why pieces were rejected, so the vendor record is clear.'});
+      if(await run(c.from('receipts').update({qty_good:ok,qty_rejected:no,qa_reason:why||null}).eq('id',id))) renderGoods();
+      return; }
+    if(a==='delgoods'){ if(confirm('Remove this delivery?')&&await run(c.from('receipts').delete().eq('id',id))) renderGoods(); return; }
+    if(a==='printreport') return printReport();
+    if(a==='addstep'){
+      const nm=(prompt('Name of the step to add to '+famName(CAPFAM)+':')||'').trim(); if(!nm) return;
+      const mx=await run(c.from('capacity_steps').select('seq').eq('family',CAPFAM).order('seq',{ascending:false}).limit(1));
+      const seq=(mx&&mx!==true&&mx[0]?mx[0].seq:0)+1;
+      if(await run(c.from('capacity_steps').insert({family:CAPFAM,seq:seq,name:nm}))) renderCapacity();
+      return; }
     if(a==='libsearch'){ libQ=document.getElementById('plq').value; return searchLibrary(); }
     if(a==='libok'){ if(await run(c.from('catalog_items').update({checked:true}).eq('code',t.dataset.code))) searchLibrary(); return; }
     if(a==='addvendor'){
@@ -5046,15 +5474,28 @@ const PL=(function(){
     const pl=root(); if(!pl||!pl.contains(e.target)) return;
     const v=e.target.closest('[data-plv]'); if(v){ view=v.dataset.plv; openId=null; render(); return; }
     const row=e.target.closest('.plrow[data-ord]'); if(row){ openId=row.dataset.ord; view='order'; render(); return; }
+    const wcb=e.target.closest('[data-wc]'); if(wcb){ WCSEL=Number(wcb.dataset.wc); renderLog(); return; }
+    const cf=e.target.closest('[data-capfam]'); if(cf){ CAPFAM=cf.dataset.capfam; renderCapacity(); return; }
+    const hf=e.target.closest('[data-holdfam]'); if(hf){ HOLDFAM=hf.dataset.holdfam; renderHoldups(); return; }
     const b=e.target.closest('[data-act]'); if(b&&!b.disabled){ e.preventDefault(); act(b.dataset.act,b).catch(fail); }
   });
   document.addEventListener('change',function(e){
     const f=e.target.closest&&e.target.closest('#plan input[data-up]');
-    if(f){ upload(Number(f.dataset.up),f.files[0]).catch(fail); }
+    if(f){ upload(Number(f.dataset.up),f.files[0]).catch(fail); return; }
+    const t=e.target; if(!t||!t.closest||!t.closest('#plan')) return;
+    if(t.id==='pllogdate'&&t.value){ LOGDATE=t.value; renderLog(); return; }
+    if(t.id==='plgoodsdate'&&t.value){ GOODSDATE=t.value; renderGoods(); return; }
+    if(t.id==='plrepdate'&&t.value){ REPDATE=t.value; renderReport(); return; }
+    if(t.id==='plorder'){ document.getElementById('plitem').innerHTML=itemOptions(t.value); return; }
+    if(t.id==='gorder'){ document.getElementById('gitem').innerHTML=itemOptions(t.value); return; }
+    if(t.id==='plworkers'){ const v=t.value===''?null:Number(t.value);
+      run(client().from('department_days').upsert({log_date:LOGDATE,work_centre_id:WCSEL,workers_present:v})).then(function(ok){ if(ok) renderLog(); }); return; }
+    if(t.dataset&&(t.dataset.cap||t.dataset.wage||t.dataset.line)){ saveCap(t).catch(fail); return; }
   });
   document.addEventListener('keydown',function(e){
     if(e.key!=='Enter') return;
     if(e.target.id==='plq'){ libQ=e.target.value; searchLibrary(); }
+    if(e.target.closest&&e.target.closest('#plan')&&e.target.dataset&&(e.target.dataset.cap||e.target.dataset.wage||e.target.dataset.line)){ e.target.blur(); return; }
     if(e.target.id==='plpass'){ const b=document.querySelector('#plan [data-act="signin"]'); if(b) b.click(); }
   });
 
