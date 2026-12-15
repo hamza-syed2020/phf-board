@@ -1309,6 +1309,7 @@ td.olby-ongoing{color:var(--mute);font-weight:600}
       <input id="fq" type="search" placeholder="Search order number or customer"
              autocomplete="off" spellcheck="false">
       <select id="fcust"><option value="">All customers</option></select>
+      <select id="osort" title="The order the cards, the list and the printed log come out in"></select>
       <select id="furg">
         <option value="">Any urgency</option>
         <option value="attention">Needs attention</option>
@@ -1393,7 +1394,7 @@ window.onerror=function(msg,src,line,col){
   }catch(e){}
   return false;
 };
-const VERSION='v42 · 15 Dec 2026';
+const VERSION='v43 · 15 Dec 2026';
 
 /* ============================================================
    WHERE THE DATA COMES FROM
@@ -1746,13 +1747,9 @@ function olpD(d){ return olDate(d); }
 function olpRows(){
   var list=(typeof LIVE!=='undefined'&&LIVE.length)?LIVE.slice()
           :(OLROWS&&OLROWS.length?OLROWS.slice():[]);
-  list.sort(function(a,b){
-    if(!a.ddate&&!b.ddate) return 0;
-    if(!a.ddate) return 1;
-    if(!b.ddate) return -1;
-    return a.ddate-b.ddate;
-  });
-  return list;
+  /* Same running order as the screen, so what was agreed looking at the
+     board is what comes off the printer. */
+  return (typeof sortOrders==='function')?sortOrders(list):list;
 }
 function olpHead(when,n,of){
   var first=(n===1);
@@ -1773,13 +1770,14 @@ function olpStrip(rows){
     q+=o.qty; left+=o.bal;
     if(o.r&&o.r.left!=null&&o.r.left<0) late++;
   });
+  var byTxt=(typeof OSORTS!=='undefined'&&OSORTS[OSORT])?OSORTS[OSORT].toLowerCase():'';
   return '<div class="olpkpis">'+
     '<div><b>'+rows.length+'</b><span>open orders</span></div>'+
     '<div><b>'+fmt(q)+'</b><span>pieces ordered</span></div>'+
     '<div><b>'+fmt(left)+'</b><span>pieces still to ship</span></div>'+
     '<div class="hot"><b>'+late+'</b><span>past target ship</span></div>'+
     '</div>'+
-    '<div class="olpsay">Every order still open, soonest target ship date first. '+
+    '<div class="olpsay">Every order still open, in order of <b>'+olpEsc(byTxt)+'</b>. '+
     'Write the agreed order of work in <b>Seq</b> and what was decided in <b>Notes</b>.</div>';
 }
 function olpThead(){
@@ -2000,14 +1998,60 @@ function filterWords(){
 }
 const STG={purchase:'At purchase',inprod:'In production',packed:'Packing',none:'Not started'};
 
+/* ---------------- running order ----------------
+   One control for the whole Orders tab: the cards, the list and the printed
+   log all come out in whichever order is chosen here, so a sequence agreed
+   on screen is the sequence that prints. Pinned orders still float to the
+   top. 'urgency' is what the board has always done, and is the default, so
+   nothing moves until someone picks another. */
+const OSORTKEY='phf_osort_v1';
+const OSORTS={
+  urgency:'Most urgent first',
+  ship:'Target ship date',
+  received:'Date received',
+  cust:'Customer',
+  size:'Largest order first'
+};
+let OSORT=OSORTS[jget(OSORTKEY)]?jget(OSORTKEY):'urgency';
+/* a missing date sorts last rather than leaping to the front */
+function oT(d){ return (d&&!isNaN(d.getTime()))?d.getTime():Infinity; }
+function sortOrders(list){
+  const by=list.slice();
+  if(OSORT==='cust')
+    by.sort(function(a,b){
+      return String(a.cust||'').localeCompare(String(b.cust||''))
+          || oT(a.ddate)-oT(b.ddate) || b.bal-a.bal; });
+  else if(OSORT==='received')
+    by.sort(function(a,b){ return oT(a.odate)-oT(b.odate) || b.bal-a.bal; });
+  else if(OSORT==='ship')
+    by.sort(function(a,b){ return oT(a.ddate)-oT(b.ddate) || b.bal-a.bal; });
+  else if(OSORT==='size')
+    by.sort(function(a,b){ return b.qty-a.qty || oT(a.ddate)-oT(b.ddate); });
+  else
+    by.sort(function(a,b){
+      return rank[a.r.k]-rank[b.r.k]
+          || ((a.ddate&&b.ddate)?a.ddate-b.ddate:0) || b.bal-a.bal; });
+  return by;
+}
+function fillSortControl(){
+  const so=$('#osort'); if(!so) return;
+  so.innerHTML=Object.keys(OSORTS).map(function(k){
+    return '<option value="'+k+'"'+(OSORT===k?' selected':'')+'>'+OSORTS[k]+'</option>';
+  }).join('');
+}
+function setOrderSort(v){
+  OSORT=OSORTS[v]?v:'urgency';
+  jset(OSORTKEY,OSORT);
+  if(DATA) render(DATA);
+}
+
 /* ---------------- render ---------------- */
 function render(d){
   DATA=d;
   const today=new Date(); today.setHours(0,0,0,0);
   const O=d.orders.map(o=>{o.odate=o.odate?new Date(o.odate):null;
     o.ddate=o.ddate?new Date(o.ddate):null; o.r=risk(o,today); return o;});
-  O.sort((a,b)=>rank[a.r.k]-rank[b.r.k]||(a.ddate&&b.ddate?a.ddate-b.ddate:0)||b.bal-a.bal);
-  const ORDERED=applyPins(O);
+  const ORDERED=applyPins(sortOrders(O));
   LIVE=ORDERED.filter(o=>o.r.k!=='done');          /* the whole business, used everywhere else */
 
   /* If the filter names a customer the sheet no longer has, drop it BEFORE
@@ -2033,6 +2077,7 @@ function render(d){
       codes.map(function(c){return '<option value="'+c+'">'+c+'</option>';}).join('');
     if(sel.innerHTML!==want){ sel.innerHTML=want; }
     sel.value=FILT.cust;
+    fillSortControl();
     $('#fq').value=FILT.q;
     $('#furg').value=FILT.urg;
     $('#fclear').className=filterOn()?'quiet':'quiet hide';
@@ -2323,6 +2368,12 @@ document.addEventListener('click',function(e){
   if(t) setOrderView(t.id==='ovlist'?'list':'cards');
   if(e.target.closest('#olplog')) olpOpen();
 });
+document.addEventListener('change',function(e){
+  if(e.target&&e.target.id==='osort') setOrderSort(e.target.value);
+});
+if(document.readyState==='loading')
+  document.addEventListener('DOMContentLoaded',fillSortControl);
+else fillSortControl();
 function renderNav(){
   const hot=LIVE.filter(function(o){return o.r.k==='overdue'||o.r.k==='behind';}).length;
   const opens=COMPLAINTS?COMPLAINTS.filter(function(c){return c.open;}).length:0;
