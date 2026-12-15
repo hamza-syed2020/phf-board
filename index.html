@@ -1384,7 +1384,7 @@ window.onerror=function(msg,src,line,col){
   }catch(e){}
   return false;
 };
-const VERSION='v39 · 15 Dec 2026';
+const VERSION='v40 · 15 Dec 2026';
 
 /* ============================================================
    WHERE THE DATA COMES FROM
@@ -1697,7 +1697,8 @@ function olpEsc(v){
 }
 function olpD(d){ return olDate(d); }
 function olpRows(){
-  var list=(typeof LIVE!=='undefined'&&LIVE.length?LIVE:SHOWN).slice();
+  var list=(typeof LIVE!=='undefined'&&LIVE.length)?LIVE.slice()
+          :(OLROWS&&OLROWS.length?OLROWS.slice():[]);
   list.sort(function(a,b){
     if(!a.ddate&&!b.ddate) return 0;
     if(!a.ddate) return 1;
@@ -1848,11 +1849,14 @@ function olShipBy(o){
   if(o.r.left===0) return {t:'due today',k:'overdue'};
   return {t:o.r.left+'d',k:o.r.k};
 }
-function paintOrderList(){
+var OLROWS=[];   /* the last list painted, so repaints need no globals */
+function paintOrderList(rows){
+  rows=(rows&&rows.length!==undefined)?rows:OLROWS;
+  OLROWS=rows;
   const seg=function(w,c,q){
     return w>0?'<i class="'+c+'" style="width:'+(w/q*100).toFixed(2)+'%"></i>':'';
   };
-  const body=SHOWN.map(function(o){
+  const body=rows.map(function(o){
     const pc=Math.round(o.pc*100), sb=olShipBy(o), q=Math.max(1,o.qty);
     const pin=PINS.indexOf(o.id)<0?'':' pinned';
     return '<tr class="olrow '+o.r.k+pin+'" data-order="'+o.id+'">'+
@@ -1868,7 +1872,7 @@ function paintOrderList(){
       '<td class="n olpc">'+pc+'%</td>'+
       '<td class="olby olby-'+sb.k+'">'+olEsc(sb.t)+'</td></tr>';
   }).join('');
-  $('#orders').innerHTML=SHOWN.length
+  $('#orders').innerHTML=rows.length
     ? '<div class="olwrap"><table class="ol"><thead><tr>'+
       '<th>Cust</th><th>Order no.</th><th>Received</th><th>Target ship</th>'+
       '<th class="n">Items</th><th class="n">Qty</th><th>Progress</th>'+
@@ -1877,11 +1881,12 @@ function paintOrderList(){
     : '<div class="card" style="text-align:center;color:var(--dim)">'+
       'No order matches this filter.</div>';
 }
-function paintOrderView(){
+function paintOrderView(rows){
+  if(rows&&rows.length!==undefined) OLROWS=rows;
   const a=$('#ovcards'), b=$('#ovlist');
   if(a) a.className=(OVIEW==='cards')?'on':'';
   if(b) b.className=(OVIEW==='list')?'on':'';
-  if(OVIEW==='list') paintOrderList();
+  if(OVIEW==='list') paintOrderList(OLROWS);
 }
 function setOrderView(v){
   OVIEW=(v==='list')?'list':'cards';
@@ -2056,7 +2061,7 @@ function render(d){
       'No order matches this filter. <button id="fclear3" class="quiet">Show everything</button></div>';
   const fc3=$('#fclear3');
   if(fc3) fc3.onclick=function(){ FILT={q:'',cust:'',urg:''}; if(DATA) render(DATA); };
-  paintOrderView();
+  paintOrderView(SHOWN);
   $('#pinreset').className=PINS.length?'':'hide';
   $('#pinnote').textContent=PINS.length?PINS.length+' pinned':'';
 
