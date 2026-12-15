@@ -1084,7 +1084,8 @@ select.pxin{padding-right:6px}
 #olpveil{position:fixed;inset:0;z-index:9000;overflow:auto;background:#525659;
   display:none;padding:0 0 40px}
 #olpbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;
-  padding:10px 16px;background:#10171E;color:#F4F6F8;font-size:13px}
+  padding:10px 18px;background:#0E1418;color:#fff;font-size:13px;
+  font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif}
 #olpbar b{font-size:14px}
 #olpbar #olpnote{color:#9AA8B4;font-size:12px}
 #olpbar button{margin-left:0}
@@ -1094,21 +1095,20 @@ select.pxin{padding-right:6px}
   box-shadow:none;text-shadow:none;filter:none}
 .olpsheet{width:210mm;min-height:297mm;margin:0 auto 18px;padding:12mm 11mm;
   background:#FFFFFF !important;box-shadow:0 2px 14px rgba(0,0,0,.45);
-  font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif;
+  font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
   display:flex;flex-direction:column}
 .olptop{display:flex;align-items:flex-end;justify-content:space-between;
-  border-bottom:1.1pt solid #10171E;padding-bottom:3mm}
+  border-bottom:2px solid #0E1418;padding-bottom:2.4mm}
 .olptop.cont{align-items:center;border-bottom:.8pt solid #D3DBE3;padding-bottom:2mm;
   font-size:9pt;color:#4E5D6B}
-.olpwm{font-family:"Archivo","Segoe UI Semibold",serif;font-size:19pt;
-  font-weight:800;line-height:1;letter-spacing:-.01em}
-.olpsub{font-size:7.5pt;color:#4E5D6B;margin-top:1mm}
+.olplogo{height:11mm;width:auto;display:block;filter:none !important}
+.olpsub{font-size:7.5pt;color:#4E5D6B;margin-top:2mm}
 .olpttl{text-align:right}
-.olph1{font-family:"Archivo",sans-serif;font-size:14pt;font-weight:700}
+.olph1{font-size:15pt;font-weight:700;letter-spacing:-.01em}
 .olpwhen{font-size:7.5pt;color:#4E5D6B;margin-top:1mm}
 .olpkpis{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:4mm 0 0}
 .olpkpis>div{border:.8pt solid #D3DBE3;border-radius:2mm;padding:2.4mm 3mm}
-.olpkpis b{display:block;font-family:"Archivo",sans-serif;font-size:14pt;line-height:1.1}
+.olpkpis b{display:block;font-size:14pt;font-weight:700;line-height:1.1}
 .olpkpis span{display:block;font-size:6.6pt;color:#4E5D6B;letter-spacing:.07em;
   text-transform:uppercase;margin-top:.6mm}
 .olpkpis .hot b{color:#C01B4A}
@@ -1125,7 +1125,7 @@ select.pxin{padding-right:6px}
 .olpsheet th.r,.olpsheet td.r{text-align:right}
 .olpsheet th.c,.olpsheet td.c{text-align:center}
 .olpsheet td.cu{font-weight:700}
-.olpsheet td.id{font-family:"IBM Plex Mono","Consolas",monospace;font-size:8pt}
+.olpsheet td.id{font-variant-numeric:tabular-nums;font-size:8.4pt}
 .olpsheet td.late{color:#C01B4A;font-weight:700}
 .olpsheet td.write{background:#F7F9FB}
 .olpkpis .hot b{color:#C01B4A}
@@ -1384,7 +1384,7 @@ window.onerror=function(msg,src,line,col){
   }catch(e){}
   return false;
 };
-const VERSION='v40 · 15 Dec 2026';
+const VERSION='v41 · 15 Dec 2026';
 
 /* ============================================================
    WHERE THE DATA COMES FROM
@@ -1711,7 +1711,8 @@ function olpHead(when,n,of){
   var first=(n===1);
   return '<div class="olptop'+(first?'':' cont')+'">'+
     (first
-      ? '<div class="olpmast"><div class="olpwm">Professional</div>'+
+      ? '<div class="olpmast"><img class="olplogo" src="logo.png" '+
+        'srcset="logo.png 1x, logo@2x.png 2x" alt="Professional">'+
         '<div class="olpsub">Professional Hospital Furnishers &middot; Sialkot</div></div>'+
         '<div class="olpttl"><div class="olph1">Order Log</div>'+
         '<div class="olpwhen">Printed '+olpEsc(when)+'</div></div>'
@@ -1824,10 +1825,14 @@ function olpOpen(){
       if(e.target.id==='olpclose'){ v.remove(); return; }
     });
   }
+  /* Show it BEFORE rendering. olpMeasure reads clientWidth to work out how
+     many millimetres a pixel is; on a hidden element that is 0, every row
+     then looks taller than the page, and each one lands on a sheet of its
+     own. That is what v39 did. */
+  v.style.display='block';
   olpRender();
   var n=document.getElementById('olpnote');
   if(n) n.textContent=olpRows().length+' open orders';
-  v.style.display='block';
 }
 function olEsc(v){
   return String(v==null?'':v).replace(/[&<>"']/g,function(c){
