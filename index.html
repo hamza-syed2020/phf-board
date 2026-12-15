@@ -1079,6 +1079,115 @@ select.pxin{padding-right:6px}
   .pxstp{flex-wrap:wrap}.pxstp>input.pxin{flex-basis:60%}
 }
 
+
+/* ---- order log (printable) ---- */
+#olpveil{position:fixed;inset:0;z-index:9000;overflow:auto;background:#525659;
+  display:none;padding:0 0 40px}
+#olpbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;
+  padding:10px 16px;background:#10171E;color:#F4F6F8;font-size:13px}
+#olpbar b{font-size:14px}
+#olpbar #olpnote{color:#9AA8B4;font-size:12px}
+#olpbar button{margin-left:0}
+#olpbar #olpprint{margin-left:auto}
+#olproot{padding:18px 0}
+.olpsheet,.olpsheet *{background:transparent;color:#10171E;border-color:#D3DBE3;
+  box-shadow:none;text-shadow:none;filter:none}
+.olpsheet{width:210mm;min-height:297mm;margin:0 auto 18px;padding:12mm 11mm;
+  background:#FFFFFF !important;box-shadow:0 2px 14px rgba(0,0,0,.45);
+  font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif;
+  display:flex;flex-direction:column}
+.olptop{display:flex;align-items:flex-end;justify-content:space-between;
+  border-bottom:1.1pt solid #10171E;padding-bottom:3mm}
+.olptop.cont{align-items:center;border-bottom:.8pt solid #D3DBE3;padding-bottom:2mm;
+  font-size:9pt;color:#4E5D6B}
+.olpwm{font-family:"Archivo","Segoe UI Semibold",serif;font-size:19pt;
+  font-weight:800;line-height:1;letter-spacing:-.01em}
+.olpsub{font-size:7.5pt;color:#4E5D6B;margin-top:1mm}
+.olpttl{text-align:right}
+.olph1{font-family:"Archivo",sans-serif;font-size:14pt;font-weight:700}
+.olpwhen{font-size:7.5pt;color:#4E5D6B;margin-top:1mm}
+.olpkpis{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:4mm 0 0}
+.olpkpis>div{border:.8pt solid #D3DBE3;border-radius:2mm;padding:2.4mm 3mm}
+.olpkpis b{display:block;font-family:"Archivo",sans-serif;font-size:14pt;line-height:1.1}
+.olpkpis span{display:block;font-size:6.6pt;color:#4E5D6B;letter-spacing:.07em;
+  text-transform:uppercase;margin-top:.6mm}
+.olpkpis .hot b{color:#C01B4A}
+.olpsay{font-size:8pt;color:#4E5D6B;margin:3mm 0 1mm;line-height:1.45}
+.olpsheet table{width:100%;border-collapse:collapse;margin-top:2mm}
+.olpsheet table{background:#FFFFFF}
+.olpsheet th{font-size:6.8pt;letter-spacing:.08em;text-transform:uppercase;
+  color:#4E5D6B;text-align:left;font-weight:700;padding:0 1.4mm 1.4mm;
+  white-space:nowrap;background:#FFFFFF;
+  border-bottom:1pt solid #10171E}
+.olpsheet td{font-size:8.6pt;padding:0 1.6mm;height:9mm;white-space:nowrap;
+  border-bottom:.7pt solid #D3DBE3;vertical-align:middle}
+.olpsheet td.write{white-space:normal}
+.olpsheet th.r,.olpsheet td.r{text-align:right}
+.olpsheet th.c,.olpsheet td.c{text-align:center}
+.olpsheet td.cu{font-weight:700}
+.olpsheet td.id{font-family:"IBM Plex Mono","Consolas",monospace;font-size:8pt}
+.olpsheet td.late{color:#C01B4A;font-weight:700}
+.olpsheet td.write{background:#F7F9FB}
+.olpkpis .hot b{color:#C01B4A}
+.olpfoot{margin-top:auto;padding-top:3mm;border-top:.8pt solid #D3DBE3;
+  display:flex;justify-content:space-between;font-size:6.6pt;color:#4E5D6B}
+@media print{
+  /* No page margin, so the browser has nowhere to print its own header and
+     footer — which is where the board's web address would otherwise appear. */
+  @page{size:A4 portrait;margin:0}
+  html,body{background:#fff !important;margin:0 !important;padding:0 !important;
+    min-height:0 !important;height:auto !important}
+  body>*{display:none !important}
+  body>#olpveil{display:block !important;position:static !important;
+    overflow:visible !important;background:#fff !important;
+    margin:0 !important;padding:0 !important}
+  #olpbar{display:none !important}
+  #olproot{margin:0 !important;padding:0 !important}
+  #olproot .olpsheet{width:210mm !important;margin:0 !important;
+    padding:12mm 11mm !important;box-shadow:none !important;min-height:0 !important}
+  #olproot .olpsheet + .olpsheet{break-before:page;page-break-before:always}
+  #olproot .olpsheet tr{break-inside:avoid;page-break-inside:avoid}
+}
+
+/* ---- open order list ---- */
+.oview{display:inline-flex;border:1px solid var(--line);border-radius:7px;
+  overflow:hidden}
+.oview button{border:0;background:transparent;color:var(--mute);
+  padding:5px 12px;font:inherit;font-size:12px;cursor:pointer}
+.oview button+button{border-left:1px solid var(--line)}
+.oview button.on{background:var(--ink);color:var(--panel)}
+.olwrap{grid-column:1/-1;width:100%;background:var(--panel);
+  border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+table.ol{width:100%;border-collapse:collapse;font-size:13px}
+table.ol th{font-size:10px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--mute);text-align:left;font-weight:600;padding:11px 10px;
+  background:var(--panel2);border-bottom:1px solid var(--line);white-space:nowrap}
+table.ol td{padding:9px 10px;border-bottom:1px solid var(--line);
+  vertical-align:middle}
+table.ol tbody tr:last-child td{border-bottom:0}
+table.ol th.n,table.ol td.n{text-align:right;font-variant-numeric:tabular-nums}
+table.ol tr.olrow{cursor:pointer}
+table.ol tr.olrow:hover td{background:var(--panel2)}
+table.ol tr.olrow.pinned td{box-shadow:inset 3px 0 0 var(--neon)}
+td.olc{width:62px}
+td.olc span{display:inline-block;background:var(--panel2);
+  border:1px solid var(--line);border-radius:5px;padding:2px 7px;font-size:11px;
+  font-weight:600;font-family:"IBM Plex Mono","Consolas",monospace}
+td.olid{width:142px;white-space:nowrap;
+  font-family:"IBM Plex Mono","Consolas",monospace;font-size:12px}
+th.old,td.old{width:92px;color:var(--mute);font-size:12px;white-space:nowrap}
+td.olbar{min-width:170px}
+.stage.ols{height:8px;margin:0}
+td.olpc{width:48px}
+td.olby{width:88px;text-align:right;font-size:11.5px;font-weight:700;
+  white-space:nowrap;background:transparent}
+td.olby-overdue{color:var(--overdue)}
+td.olby-behind{color:var(--behind)}
+td.olby-watch{color:var(--watch)}
+td.olby-ontrack{color:var(--ontrack)}
+td.olby-done{color:var(--ontrack)}
+td.olby-ongoing{color:var(--mute);font-weight:600}
+@media(max-width:820px){th.old,td.old{display:none}}
 </style>
 </head>
 <body>
@@ -1202,6 +1311,7 @@ select.pxin{padding-right:6px}
         <option value="done">Complete</option>
       </select>
       <button id="fclear" class="quiet hide">Clear</button>
+      <span class="oview" role="group" aria-label="Layout"><button id="ovcards" type="button">Cards</button><button id="ovlist" type="button">List</button></span><button id="olplog" class="quiet" type="button" title="A printable order log to carry and mark up">Print log</button>
       <span class="fnote" id="fnote"></span>
     </div>
     <div class="legend">
@@ -1274,7 +1384,7 @@ window.onerror=function(msg,src,line,col){
   }catch(e){}
   return false;
 };
-const VERSION='v37 · 8 Dec 2026';
+const VERSION='v39 · 15 Dec 2026';
 
 /* ============================================================
    WHERE THE DATA COMES FROM
@@ -1562,6 +1672,222 @@ function flowStats(d){
 }
 
 /* ---------------- urgency ---------------- */
+/* ---------- Open order list -------------------------------------------
+   A table layout of the same orders the cards show. Cards read well one at
+   a time; this reads well seventeen at a time, which is what a follow-up
+   meeting needs. Both are fed by SHOWN, so they can never disagree.      */
+/* ====================================================================
+   ORDER LOG — the printed one.
+   A sheet of paper to carry into a managers' meeting: every open order,
+   soonest ship date first, with two blank columns to write in. Seq is
+   where the sequence gets decided; Notes is what was agreed.
+   Self-contained on purpose — it shares nothing with the stage reports
+   above, so neither can break the other. Every colour here is a literal
+   hex: CSS variables do not survive printing.
+   ================================================================== */
+var OLPCOLS='<colgroup>'+
+  '<col style="width:10mm"><col style="width:14mm"><col style="width:28mm">'+
+  '<col style="width:20mm"><col style="width:22mm"><col style="width:12mm">'+
+  '<col style="width:18mm"><col style="width:13mm"><col style="width:17mm">'+
+  '<col></colgroup>';
+
+function olpEsc(v){
+  return String(v==null?'':v).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
+}
+function olpD(d){ return olDate(d); }
+function olpRows(){
+  var list=(typeof LIVE!=='undefined'&&LIVE.length?LIVE:SHOWN).slice();
+  list.sort(function(a,b){
+    if(!a.ddate&&!b.ddate) return 0;
+    if(!a.ddate) return 1;
+    if(!b.ddate) return -1;
+    return a.ddate-b.ddate;
+  });
+  return list;
+}
+function olpHead(when,n,of){
+  var first=(n===1);
+  return '<div class="olptop'+(first?'':' cont')+'">'+
+    (first
+      ? '<div class="olpmast"><div class="olpwm">Professional</div>'+
+        '<div class="olpsub">Professional Hospital Furnishers &middot; Sialkot</div></div>'+
+        '<div class="olpttl"><div class="olph1">Order Log</div>'+
+        '<div class="olpwhen">Printed '+olpEsc(when)+'</div></div>'
+      : '<div class="olpcl">Order Log &middot; '+olpEsc(when)+'</div>'+
+        '<div class="olpcr">page '+n+' of '+of+'</div>')+
+    '</div>';
+}
+function olpStrip(rows){
+  var q=0,left=0,late=0;
+  rows.forEach(function(o){
+    q+=o.qty; left+=o.bal;
+    if(o.r&&o.r.left!=null&&o.r.left<0) late++;
+  });
+  return '<div class="olpkpis">'+
+    '<div><b>'+rows.length+'</b><span>open orders</span></div>'+
+    '<div><b>'+fmt(q)+'</b><span>pieces ordered</span></div>'+
+    '<div><b>'+fmt(left)+'</b><span>pieces still to ship</span></div>'+
+    '<div class="hot"><b>'+late+'</b><span>past target ship</span></div>'+
+    '</div>'+
+    '<div class="olpsay">Every order still open, soonest target ship date first. '+
+    'Write the agreed order of work in <b>Seq</b> and what was decided in <b>Notes</b>.</div>';
+}
+function olpThead(){
+  return '<tr><th class="c">Seq</th><th>Cust</th><th>Order no.</th>'+
+    '<th>Received</th><th>Target ship</th><th class="r">Items</th>'+
+    '<th class="r">Qty</th><th class="r">Done</th><th class="r">Ship by</th>'+
+    '<th>Notes</th></tr>';
+}
+function olpRowHtml(o){
+  var pc=Math.round((o.pc||0)*100), sb=olShipBy(o);
+  return '<tr><td class="c write"></td>'+
+    '<td class="cu">'+olpEsc(o.cust)+'</td>'+
+    '<td class="id">'+olpEsc(o.id)+'</td>'+
+    '<td>'+olpD(o.odate)+'</td>'+
+    '<td>'+olpD(o.ddate)+'</td>'+
+    '<td class="r">'+o.items.length+'</td>'+
+    '<td class="r">'+fmt(o.qty)+'</td>'+
+    '<td class="r">'+pc+'%</td>'+
+    '<td class="r '+(sb.k==='overdue'?'late':'')+'">'+olpEsc(sb.t)+'</td>'+
+    '<td class="write"></td></tr>';
+}
+function olpFoot(n,of){
+  return '<div class="olpfoot"><span>PHF-PR-02 &middot; Order Log</span>'+
+    '<span>page '+n+' of '+of+'</span></div>';
+}
+function olpMeasure(root,rows,blocks,when){
+  var doc=root.ownerDocument;
+  var probe=doc.createElement('div');
+  probe.className='olpsheet';
+  probe.style.position='absolute'; probe.style.left='-10000px';
+  probe.style.top='0'; probe.style.height='auto';
+  probe.innerHTML=olpHead(when,1,1)+olpStrip(rows)+
+    '<table>'+OLPCOLS+'<thead>'+olpThead()+'</thead><tbody>'+
+    blocks.map(function(b){return b.html;}).join('')+'</tbody></table>'+olpFoot(1,1);
+  root.appendChild(probe);
+  var cs=doc.defaultView.getComputedStyle(probe);
+  var mm=probe.clientWidth/210;
+  var pageH=297*mm-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0);
+  var headH=rpOuter(probe.querySelector('.olptop'));
+  var kpiH=rpOuter(probe.querySelector('.olpkpis'))+rpOuter(probe.querySelector('.olpsay'));
+  var footH=rpOuter(probe.querySelector('.olpfoot'));
+  var theadH=probe.querySelector('thead').offsetHeight;
+  var trs=probe.querySelectorAll('tbody tr');
+  for(var i=0;i<blocks.length&&i<trs.length;i++) blocks[i].h=trs[i].offsetHeight;
+  root.removeChild(probe);
+  return {first:pageH-headH-kpiH-footH-theadH-18,
+          rest:pageH-headH-footH-theadH-18};
+}
+function olpPaginate(blocks,budget){
+  var pages=[],cur=[],used=0,cap=budget.first;
+  for(var k=0;k<blocks.length;k++){
+    var b=blocks[k], need=b.h||18;
+    if(used+need>cap&&cur.length){ pages.push(cur); cur=[]; used=0; cap=budget.rest; }
+    cur.push(b); used+=need;
+  }
+  if(cur.length) pages.push(cur);
+  return pages.length?pages:[[]];
+}
+function olpRender(){
+  var root=document.getElementById('olproot');
+  if(!root) return;
+  var rows=olpRows();
+  var when=new Date().toLocaleDateString('en-GB',
+    {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  var blocks=rows.map(function(o){ return {html:olpRowHtml(o),h:0}; });
+  root.innerHTML='';
+  var budget=olpMeasure(root,rows,blocks,when);
+  var pages=olpPaginate(blocks,budget);
+  root.innerHTML=pages.map(function(pg,i){
+    return '<div class="olpsheet">'+olpHead(when,i+1,pages.length)+
+      (i===0?olpStrip(rows):'')+
+      '<table>'+OLPCOLS+'<thead>'+olpThead()+'</thead><tbody>'+
+      pg.map(function(b){return b.html;}).join('')+'</tbody></table>'+
+      olpFoot(i+1,pages.length)+'</div>';
+  }).join('');
+}
+function olpOpen(){
+  var v=document.getElementById('olpveil');
+  if(!v){
+    v=document.createElement('div');
+    v.id='olpveil';
+    v.innerHTML='<div id="olpbar">'+
+      '<b>Order Log</b><span id="olpnote"></span>'+
+      '<button id="olpprint" class="go">Print</button>'+
+      '<button id="olpclose" class="quiet">Close</button></div>'+
+      '<div id="olproot"></div>';
+    document.body.appendChild(v);
+    v.addEventListener('click',function(e){
+      if(e.target.id==='olpprint'){ window.print(); return; }
+      if(e.target.id==='olpclose'){ v.remove(); return; }
+    });
+  }
+  olpRender();
+  var n=document.getElementById('olpnote');
+  if(n) n.textContent=olpRows().length+' open orders';
+  v.style.display='block';
+}
+function olEsc(v){
+  return String(v==null?'':v).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
+}
+var OLMON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function olDate(d){
+  /* Fixed three-letter months. Browsers differ on 'short' — newer ones give
+     "Sept", which is one character too wide and wraps the printed column. */
+  if(!d || isNaN(d.getTime())) return '—';
+  var dd=d.getDate(); if(dd<10) dd='0'+dd;
+  return dd+' '+OLMON[d.getMonth()]+' '+String(d.getFullYear()).slice(2);
+}
+function olShipBy(o){
+  if(o.r.k==='done') return {t:'complete',k:'ontrack'};
+  if(o.r.left==null||isNaN(o.r.left))
+    return {t:(o.kind==='Balance'?'carried fwd':'no date'),k:'ongoing'};
+  if(o.r.left<0)  return {t:Math.abs(o.r.left)+'d late',k:'overdue'};
+  if(o.r.left===0) return {t:'due today',k:'overdue'};
+  return {t:o.r.left+'d',k:o.r.k};
+}
+function paintOrderList(){
+  const seg=function(w,c,q){
+    return w>0?'<i class="'+c+'" style="width:'+(w/q*100).toFixed(2)+'%"></i>':'';
+  };
+  const body=SHOWN.map(function(o){
+    const pc=Math.round(o.pc*100), sb=olShipBy(o), q=Math.max(1,o.qty);
+    const pin=PINS.indexOf(o.id)<0?'':' pinned';
+    return '<tr class="olrow '+o.r.k+pin+'" data-order="'+o.id+'">'+
+      '<td class="olc"><span>'+olEsc(o.cust)+'</span></td>'+
+      '<td class="olid">'+olEsc(o.id)+'</td>'+
+      '<td class="old">'+olDate(o.odate)+'</td>'+
+      '<td class="old">'+olDate(o.ddate)+'</td>'+
+      '<td class="n">'+o.items.length+'</td>'+
+      '<td class="n">'+fmt(o.qty)+'</td>'+
+      '<td class="olbar"><div class="stage ols">'+
+        seg(o.pur,'p',q)+seg(o.inp,'i',q)+seg(o.packed,'k',q)+seg(o.none,'n',q)+
+      '</div></td>'+
+      '<td class="n olpc">'+pc+'%</td>'+
+      '<td class="olby olby-'+sb.k+'">'+olEsc(sb.t)+'</td></tr>';
+  }).join('');
+  $('#orders').innerHTML=SHOWN.length
+    ? '<div class="olwrap"><table class="ol"><thead><tr>'+
+      '<th>Cust</th><th>Order no.</th><th>Received</th><th>Target ship</th>'+
+      '<th class="n">Items</th><th class="n">Qty</th><th>Progress</th>'+
+      '<th class="n">Done</th><th class="n">Ship by</th>'+
+      '</tr></thead><tbody>'+body+'</tbody></table></div>'
+    : '<div class="card" style="text-align:center;color:var(--dim)">'+
+      'No order matches this filter.</div>';
+}
+function paintOrderView(){
+  const a=$('#ovcards'), b=$('#ovlist');
+  if(a) a.className=(OVIEW==='cards')?'on':'';
+  if(b) b.className=(OVIEW==='list')?'on':'';
+  if(OVIEW==='list') paintOrderList();
+}
+function setOrderView(v){
+  OVIEW=(v==='list')?'list':'cards';
+  jset(OVKEY,OVIEW);
+  if(DATA) render(DATA); else paintOrderView();
+}
 function risk(o,today){
   if(/shipped/i.test(o.status)||(o.qty>0&&o.packed>=o.qty)) return {k:'done',lab:'Complete',gap:0,exp:1};
   if(!o.ddate) return {k:'ongoing',lab:o.kind==='Balance'?'Ongoing':'No date',gap:0,exp:0};
@@ -1730,6 +2056,7 @@ function render(d){
       'No order matches this filter. <button id="fclear3" class="quiet">Show everything</button></div>';
   const fc3=$('#fclear3');
   if(fc3) fc3.onclick=function(){ FILT={q:'',cust:'',urg:''}; if(DATA) render(DATA); };
+  paintOrderView();
   $('#pinreset').className=PINS.length?'':'hide';
   $('#pinnote').textContent=PINS.length?PINS.length+' pinned':'';
 
@@ -1902,6 +2229,8 @@ const TABS=[{k:'overview',n:'Overview'},{k:'timeline',n:'Timeline'},
             {k:'orders',n:'Orders'},{k:'done',n:'Completed'},
             {k:'planning',n:'Planning'}];
 const TABKEY='phf_tab_v1';
+const OVKEY='phf_oview_v1';
+let OVIEW=(jget(OVKEY)==='list')?'list':'cards';
 let TAB=jget(TABKEY)||'overview';
 function showTab(k){
   if(!TABS.some(function(t){return t.k===k;})) k='overview';
@@ -1922,6 +2251,11 @@ function showTab(k){
   if(k==='planning') PL.render();
   window.scrollTo(0,0);
 }
+document.addEventListener('click',function(e){
+  const t=e.target.closest('#ovcards,#ovlist');
+  if(t) setOrderView(t.id==='ovlist'?'list':'cards');
+  if(e.target.closest('#olplog')) olpOpen();
+});
 function renderNav(){
   const hot=LIVE.filter(function(o){return o.r.k==='overdue'||o.r.k==='behind';}).length;
   const opens=COMPLAINTS?COMPLAINTS.filter(function(c){return c.open;}).length:0;
@@ -4675,7 +5009,7 @@ function stageModal(which){
 document.addEventListener('click',e=>{
   const pin=e.target.closest('[data-pin]');
   if(pin){ e.stopPropagation(); togglePin(pin.dataset.pin); return; }
-  const c=e.target.closest('.card[data-order]'); if(c){orderModal(c.dataset.order);return;}
+  const c=e.target.closest('.card[data-order],.olrow[data-order]'); if(c){orderModal(c.dataset.order);return;}
   const cc=e.target.closest('.ccard[data-cplaint]'); if(cc){complaintModal(cc.dataset.cplaint);return;}
   const s=e.target.closest('.stat[data-modal]');
   if(s){const m=s.dataset.modal;
