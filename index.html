@@ -143,6 +143,103 @@ button.quiet:hover{color:var(--ink);border-color:var(--dim)}
 .pill.ok,.pill.good{color:var(--ontrack)}
 .pill.warn{color:var(--watch)}
 .pill.late{color:var(--overdue);font-weight:700}
+/* ---- Products: catalogue lookup ---- */
+.pdwrap{position:relative}
+.pdsearch{display:flex;align-items:center;gap:0;border:1px solid var(--line);
+  background:var(--panel);border-radius:3px;overflow:hidden;margin-bottom:14px;
+  transition:border-color .18s ease,box-shadow .18s ease}
+.pdsearch:focus-within{border-color:var(--inprod);box-shadow:0 0 0 3px var(--asphalt)}
+.pdsearch .mag{width:46px;flex:none;text-align:center;color:var(--dim);font-size:15px}
+.pdsearch input{flex:1;border:0;background:transparent;outline:none;color:var(--ink);
+  font-family:'PHFDIN',"IBM Plex Mono",monospace;font-size:19px;padding:15px 0;
+  letter-spacing:.02em}
+.pdsearch input::placeholder{color:var(--dim);letter-spacing:.01em;font-size:16px}
+.pdsearch .clr{border:0;background:transparent;color:var(--dim);cursor:pointer;
+  font-size:17px;padding:0 15px;line-height:1}
+.pdsearch .clr:hover{color:var(--overdue)}
+
+.pdstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:22px}
+.pdstats div{background:var(--panel);padding:11px 14px}
+.pdstats .k{font-size:9.5px;text-transform:uppercase;letter-spacing:.11em;
+  color:var(--mute);font-weight:600}
+.pdstats .v{font-family:'PHFDIN',"IBM Plex Mono",monospace;font-size:25px;
+  color:var(--ink);margin-top:3px;line-height:1.05}
+
+.pdfams{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line)}
+.pdfam{background:var(--panel);padding:12px 14px;cursor:pointer;border:0;text-align:left;
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  transition:background .15s ease}
+.pdfam:hover{background:var(--panel2)}
+.pdfam b{font-weight:500;font-size:12.5px;color:var(--ink);line-height:1.35}
+.pdfam span{font-family:'PHFDIN',"IBM Plex Mono",monospace;font-size:13px;
+  color:var(--mute);flex:none}
+
+.pdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line)}
+.pdcard{background:var(--panel);padding:12px;cursor:pointer;border:0;text-align:left;
+  display:flex;flex-direction:column;gap:7px;transition:background .15s ease}
+.pdcard:hover{background:var(--panel2)}
+.pdcard .ph{height:94px;display:flex;align-items:center;justify-content:center}
+.pdcard .ph img{max-height:94px;max-width:100%;object-fit:contain;
+  mix-blend-mode:multiply}
+html[data-theme="dark"] .pdcard .ph img,html:not([data-theme]) .pdcard .ph img{
+  mix-blend-mode:normal;filter:invert(1) hue-rotate(180deg) brightness(1.5)}
+.pdcard .ph.none{color:var(--dim);font-size:9.5px;letter-spacing:.1em;
+  text-transform:uppercase;border:1px dashed var(--line)}
+.pdcard .cd{font-family:'PHFDIN',"IBM Plex Mono",monospace;font-size:14px;
+  color:var(--ink);letter-spacing:.01em}
+.pdcard .nm{font-size:11.5px;color:var(--mute);line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pdcard .sz{font-family:'PHFDIN',"IBM Plex Mono",monospace;font-size:11px;color:var(--dim)}
+
+.pdback{border:1px solid var(--line);background:var(--panel);color:var(--mute);
+  font-size:11.5px;padding:6px 13px;cursor:pointer;border-radius:3px;margin-bottom:14px}
+.pdback:hover{color:var(--ink);border-color:var(--mute)}
+
+.pddetail{display:grid;grid-template-columns:300px 1fr;gap:1px;background:var(--line);
+  border:1px solid var(--line);margin-bottom:20px}
+.pddetail .big{background:var(--panel);padding:22px;display:flex;align-items:center;
+  justify-content:center;min-height:270px}
+.pddetail .big img{max-width:100%;max-height:330px;object-fit:contain;
+  mix-blend-mode:multiply}
+html[data-theme="dark"] .pddetail .big img,html:not([data-theme]) .pddetail .big img{
+  mix-blend-mode:normal;filter:invert(1) hue-rotate(180deg) brightness(1.5)}
+.pddetail .big.none{color:var(--dim);font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase}
+.pddetail .meta{background:var(--panel);padding:22px 24px}
+.pddetail h3{font-size:23px;font-weight:600;color:var(--ink);line-height:1.2;margin:0}
+.pddetail .code{font-family:'PHFDIN',"IBM Plex Mono",monospace;font-size:31px;
+  color:var(--ink);margin:4px 0 16px;letter-spacing:.01em}
+.pdfields{width:100%;border-collapse:collapse}
+.pdfields td{padding:6px 0;border:0;font-size:12.5px;color:var(--ink);
+  vertical-align:top}
+.pdfields td:first-child{width:135px;color:var(--dim);font-size:9.5px;
+  letter-spacing:.12em;text-transform:uppercase;padding-top:9px;font-weight:600}
+.pdfields .mono{font-family:'PHFDIN',"IBM Plex Mono",monospace;font-size:13.5px}
+
+.pdvar{width:100%;border-collapse:collapse}
+.pdvar th{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--mute);font-weight:600;text-align:left;padding:7px 10px;
+  border-bottom:1px solid var(--line)}
+.pdvar td{padding:7px 10px;border-bottom:1px solid var(--line);font-size:12.5px}
+.pdvar tr{cursor:pointer}
+.pdvar tbody tr:hover{background:var(--panel2)}
+.pdvar tr.me{background:var(--asphalt)}
+.pdvar tr.me td:first-child{box-shadow:inset 3px 0 0 var(--inprod)}
+.pdvar .c{font-family:'PHFDIN',"IBM Plex Mono",monospace;color:var(--ink)}
+.pdvar td.r{text-align:right;font-family:'PHFDIN',"IBM Plex Mono",monospace;
+  color:var(--mute)}
+
+.pdnote{font-size:11.5px;color:var(--mute);background:var(--panel2);
+  border-left:3px solid var(--watch);padding:9px 13px;margin-bottom:16px;line-height:1.6}
+.pdempty{padding:34px 10px;text-align:center;color:var(--dim);font-size:13px}
+.pdfade{animation:pdin .22s ease both}
+@keyframes pdin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:700px){.pddetail{grid-template-columns:1fr}
+  .pddetail .big{min-height:190px}.pddetail .code{font-size:25px}}
+
 /* ---- alert bar and spot check ---- */
 .alertbar{display:flex;align-items:stretch;border:1px solid var(--overdue);
   background:var(--panel);margin:0 0 16px;border-radius:3px;overflow:hidden}
@@ -1492,6 +1589,19 @@ td.olby-ongoing{color:var(--mute);font-weight:600}
   <section data-tab="planning">
     <div id="plan"></div>
   </section>
+
+  <section data-tab="products">
+    <div class="shead"><h2>Catalogue lookup</h2><span id="pdnote"></span></div>
+    <div class="pdwrap">
+      <div class="pdsearch">
+        <div class="mag">&#9906;</div>
+        <input id="pdq" type="search" autocomplete="off" spellcheck="false"
+               placeholder="Type a code &mdash; PH-60.16 &mdash; or an instrument &mdash; mosquito">
+        <button class="clr" id="pdclr" title="Clear">&times;</button>
+      </div>
+      <div id="pdbody"></div>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -1510,7 +1620,7 @@ window.onerror=function(msg,src,line,col){
   }catch(e){}
   return false;
 };
-const VERSION='v46 · 30 Dec 2026';
+const VERSION='v47 · 30 Dec 2026';
 
 /* ============================================================
    WHERE THE DATA COMES FROM
@@ -3087,14 +3197,234 @@ const TABS=[{k:'overview',n:'Overview'},{k:'movement',n:'Movement'},
             {k:'timeline',n:'Timeline'},
             {k:'factory',n:'Factory'},
             {k:'orders',n:'Orders'},{k:'done',n:'Completed'},
-            {k:'planning',n:'Planning'}];
+            {k:'planning',n:'Planning'},
+            {k:'products',n:'Products'}];
 const TABKEY='phf_tab_v1';
 const OVKEY='phf_oview_v1';
 let OVIEW=(jget(OVKEY)==='list')?'list':'cards';
 let TAB=jget(TABKEY)||'overview';
+/* ================= Products: catalogue lookup =================
+   A dictionary of every code in the printed catalogues. The data file is
+   fetched the first time the tab is opened, not on page load, so the board
+   starts no slower than before. */
+var PD=null, PDBUSY=false, PDVIEW={mode:'start'};
+
+function pdEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+function pdKey(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+
+function pdLoad(){
+  if(PD||PDBUSY) return Promise.resolve(PD);
+  PDBUSY=true;
+  var el=document.getElementById('pdbody');
+  if(el) el.innerHTML='<div class="pdempty">Loading the catalogue&hellip;</div>';
+  return fetch('products.min.json',{cache:'force-cache'})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(j){
+      PD=j;
+      PD.byCode={}; PD.byGroup={};
+      for(var i=0;i<j.items.length;i++){
+        var it=j.items[i];
+        it.kc=pdKey(it.c);
+        it.kn=(it.n||'').toUpperCase();
+        PD.byCode[it.kc]=it;
+        if(!PD.byGroup[it.g]) PD.byGroup[it.g]=[];
+        PD.byGroup[it.g].push(it);
+      }
+      PDBUSY=false; return PD;
+    })
+    .catch(function(e){
+      PDBUSY=false;
+      if(el) el.innerHTML='<div class="pdempty">Could not load the catalogue file. '
+        +pdEsc(e.message)+'</div>';
+      return null;
+    });
+}
+
+function pdSearch(q){
+  var k=pdKey(q), up=q.toUpperCase().trim(), out=[];
+  if(!k && !up) return out;
+  var items=PD.items;
+  for(var i=0;i<items.length;i++){
+    var it=items[i], s=-1;
+    if(k){
+      if(it.kc===k) s=0;                       // the exact code
+      else if(it.kc.indexOf(k)===0) s=1;       // code starts this way
+      else if(it.kc.indexOf(k)>=0) s=3;
+    }
+    if(s<0 && up.length>=2 && it.kn.indexOf(up)>=0)
+      s=(it.kn.indexOf(up)===0)?2:4;           // by instrument name
+    if(s>=0) out.push([s,it]);
+  }
+  out.sort(function(a,b){
+    if(a[0]!==b[0]) return a[0]-b[0];
+    return a[1].c<b[1].c?-1:1;
+  });
+  return out.map(function(p){return p[1];});
+}
+
+function pdImg(it,cls){
+  if(!it.i) return '<div class="'+cls+' none">no photo</div>';
+  return '<div class="'+cls+'"><img loading="lazy" src="img/'+pdEsc(it.i)
+       +'.webp" alt="'+pdEsc(it.c)+'"></div>';
+}
+
+function pdCards(list,cap){
+  var h='',n=Math.min(list.length,cap);
+  for(var i=0;i<n;i++){
+    var it=list[i];
+    h+='<button class="pdcard" data-pdcode="'+pdEsc(it.c)+'">'
+      +pdImg(it,'ph')
+      +'<div class="cd">'+pdEsc(it.c)+'</div>'
+      +'<div class="nm">'+pdEsc(it.n)+'</div>'
+      +'<div class="sz">'+pdEsc(it.s||'')+'</div></button>';
+  }
+  return '<div class="pdgrid pdfade">'+h+'</div>';
+}
+
+function pdStart(){
+  var n=PD.items.length, ph=0, gr={}, i;
+  for(i=0;i<PD.items.length;i++){ if(PD.items[i].i) ph++; gr[PD.items[i].g]=1; }
+  var counts={};
+  for(i=0;i<PD.items.length;i++) counts[PD.items[i].f]=(counts[PD.items[i].f]||0)+1;
+  var fam=Object.keys(counts).map(Number).sort(function(a,b){return counts[b]-counts[a];});
+  var h='<div class="pdstats">'
+    +'<div><div class="k">Codes</div><div class="v">'+n.toLocaleString()+'</div></div>'
+    +'<div><div class="k">Patterns</div><div class="v">'
+      +Object.keys(gr).length.toLocaleString()+'</div></div>'
+    +'<div><div class="k">Families</div><div class="v">'+PD.families.length+'</div></div>'
+    +'<div><div class="k">With a photo</div><div class="v">'
+      +Math.round(100*ph/n)+'%</div></div></div>'
+    +'<div class="shead"><h2>Browse by family</h2>'
+    +'<span>or type a code in the box above</span></div><div class="pdfams">';
+  for(i=0;i<fam.length;i++)
+    h+='<button class="pdfam" data-pdfam="'+fam[i]+'"><b>'
+      +pdEsc(PD.families[fam[i]])+'</b><span>'+counts[fam[i]]+'</span></button>';
+  return h+'</div>';
+}
+
+function pdDetail(code){
+  var it=PD.byCode[pdKey(code)];
+  if(!it) return '<div class="pdempty">No code '+pdEsc(code)+' in the catalogues.</div>';
+  var sibs=(PD.byGroup[it.g]||[]).slice().sort(function(a,b){return a.c<b.c?-1:1;});
+
+  var h='<button class="pdback" data-pdback="1">&larr; Back</button>';
+  if(it.nl||it.il||it.ib){
+    var w=[];
+    if(it.nl) w.push('the name was read from a neighbouring column and may belong '
+                   + 'to another instrument');
+    if(it.il) w.push('the photograph could not be tied to this code with certainty');
+    if(it.ib) w.push('the photograph is the one printed for another size of the '
+                   + 'same pattern, not for this code itself');
+    h+='<div class="pdnote"><b>Check this one against the printed page.</b> '
+      +'On page '+pdEsc(it.p)+' of the '+pdEsc(PD.catalogs[it.k])+' catalogue '
+      +w.join(', and ')+'.</div>';
+  }
+  h+='<div class="pddetail pdfade">'+pdImg(it,'big')
+    +'<div class="meta"><h3>'+pdEsc(it.n)+'</h3>'
+    +'<div class="code">'+pdEsc(it.c)+'</div><table class="pdfields"><tbody>'
+    +'<tr><td>Product family</td><td>'+pdEsc(PD.families[it.f])+'</td></tr>'
+    +'<tr><td>Catalogue</td><td>'+pdEsc(PD.catalogs[it.k])
+      +' &middot; page <span class="mono">'+pdEsc(it.p)+'</span></td></tr>';
+  if(it.s) h+='<tr><td>Size</td><td class="mono">'+pdEsc(it.s)
+      +(it.si?' <span style="font-family:inherit;color:var(--watch);font-size:10px;'
+        +'letter-spacing:.1em">READ FROM THE CODE, NOT PRINTED</span>':'')+'</td></tr>';
+  else h+='<tr><td>Size</td><td style="color:var(--dim)">not printed next to this code</td></tr>';
+  if(it.fg) h+='<tr><td>Figure</td><td class="mono">'+pdEsc(it.fg)+'</td></tr>';
+  if(it.d) h+='<tr><td>Also called</td><td>'+pdEsc(it.d)+'</td></tr>';
+  h+='<tr><td>Pattern</td><td class="mono">'+pdEsc(it.g)+' &middot; '
+    +sibs.length+(sibs.length===1?' code':' codes')+'</td></tr>';
+  h+='</tbody></table></div></div>';
+
+  h+='<div class="shead"><h2>Sizes and variants</h2><span>every code in pattern '
+    +pdEsc(it.g)+'</span></div>'
+    +'<table class="pdvar"><thead><tr><th>Code</th><th>Size</th>'
+    +'<th>Name</th><th class="r" style="text-align:right">Page</th></tr></thead><tbody>';
+  for(var i=0;i<sibs.length;i++){
+    var s=sibs[i];
+    h+='<tr class="'+(s.c===it.c?'me':'')+'" data-pdcode="'+pdEsc(s.c)+'">'
+      +'<td class="c">'+pdEsc(s.c)+'</td>'
+      +'<td class="c" style="color:var(--'+(s.si?'dim':'mute')+')">'
+        +pdEsc(s.s||'\u2014')+(s.si?'*':'')+'</td>'
+      +'<td>'+pdEsc(s.n)+'</td><td class="r">'+pdEsc(s.p)+'</td></tr>';
+  }
+  return h+'</tbody></table>';
+}
+
+function pdRender(){
+  var el=document.getElementById('pdbody'); if(!el||!PD) return;
+  var note=document.getElementById('pdnote');
+  if(PDVIEW.mode==='detail'){ el.innerHTML=pdDetail(PDVIEW.code);
+    if(note) note.textContent='one code in full'; return; }
+  if(PDVIEW.mode==='family'){
+    var list=PD.items.filter(function(i){return i.f===PDVIEW.fam;});
+    el.innerHTML='<button class="pdback" data-pdback="1">&larr; Back</button>'
+      +'<div class="shead"><h2>'+pdEsc(PD.families[PDVIEW.fam])+'</h2><span>'
+      +list.length+' codes</span></div>'+pdCards(list,180)
+      +(list.length>180?'<div class="pdempty">Showing the first 180. '
+        +'Type part of a code or a name to narrow it down.</div>':'');
+    if(note) note.textContent=list.length+' codes in this family';
+    return;
+  }
+  if(PDVIEW.mode==='search'){
+    var r=pdSearch(PDVIEW.q);
+    if(!r.length){ el.innerHTML='<div class="pdempty">Nothing matches &ldquo;'
+      +pdEsc(PDVIEW.q)+'&rdquo;.</div>';
+      if(note) note.textContent='no match'; return; }
+    if(r.length===1||pdKey(PDVIEW.q)===r[0].kc){
+      PDVIEW={mode:'detail',code:r[0].c,from:{mode:'search',q:PDVIEW.q}};
+      return pdRender();
+    }
+    el.innerHTML=pdCards(r,120)
+      +(r.length>120?'<div class="pdempty">'+r.length
+        +' matches; showing the first 120.</div>':'');
+    if(note) note.textContent=r.length+' match'+(r.length===1?'':'es');
+    return;
+  }
+  el.innerHTML=pdStart();
+  if(note) note.textContent='type a code, or pick a family';
+}
+
+function pdGo(v){ PDVIEW=v; pdRender(); }
+
+function pdInit(){
+  var box=document.getElementById('pdq');
+  if(box&&!box.dataset.wired){
+    box.dataset.wired='1';
+    var t=null;
+    box.addEventListener('input',function(){
+      clearTimeout(t);
+      var q=box.value;
+      t=setTimeout(function(){
+        pdGo(q.trim()?{mode:'search',q:q}:{mode:'start'});
+      },170);
+    });
+    document.getElementById('pdclr').addEventListener('click',function(){
+      box.value=''; box.focus(); pdGo({mode:'start'});
+    });
+    document.getElementById('pdbody').addEventListener('click',function(e){
+      var c=e.target.closest('[data-pdcode]');
+      if(c){ pdGo({mode:'detail',code:c.getAttribute('data-pdcode'),
+                   from:JSON.parse(JSON.stringify(PDVIEW))}); window.scrollTo(0,0); return; }
+      var f=e.target.closest('[data-pdfam]');
+      if(f){ pdGo({mode:'family',fam:+f.getAttribute('data-pdfam')});
+             window.scrollTo(0,0); return; }
+      if(e.target.closest('[data-pdback]')){
+        var b=PDVIEW.from||{mode:'start'};
+        if(b.mode==='start'&&box.value.trim()) b={mode:'search',q:box.value};
+        pdGo(b);
+      }
+    });
+  }
+  pdLoad().then(function(ok){ if(ok) pdRender(); });
+}
+
+
 function showTab(k){
   if(!TABS.some(function(t){return t.k===k;})) k='overview';
   TAB=k; jset(TABKEY,k);
+  if(k==='products') pdInit();
   document.querySelectorAll('section[data-tab]').forEach(function(s){
     const mine=(s.dataset.tab===k);
     if(!mine){ s.style.display='none'; return; }
