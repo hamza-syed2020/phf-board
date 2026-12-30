@@ -120,6 +120,7 @@ button.quiet:hover{color:var(--ink);border-color:var(--dim)}
   background:var(--line);border:1px solid var(--line);margin-bottom:22px}
 .stat{background:var(--panel);padding:11px 14px}
 .stat .k{font-size:9.5px;text-transform:uppercase;letter-spacing:.13em;color:var(--dim)}
+.stat .s{font-size:10px;color:var(--mute);margin-top:3px;line-height:1.3}
 .stat .v{font-size:26px;font-weight:700;line-height:1.15;margin-top:3px;
   font-family:"IBM Plex Mono","Consolas",monospace;font-variant-numeric:tabular-nums}
 .stat.hot .v{color:var(--overdue);text-shadow:0 0 18px rgba(255,46,99,.5)}
@@ -1346,6 +1347,12 @@ td.olby-ongoing{color:var(--mute);font-weight:600}
   </section>
 
   <section data-tab="overview">
+    <div class="shead"><h2>Movement</h2><span id="mvnote"></span></div>
+    <div class="strip" id="mvstrip" style="margin-bottom:14px"></div>
+    <div id="mvchart"></div>
+  </section>
+
+  <section data-tab="overview">
     <div class="shead"><h2>Where the work sits</h2><span>share of everything still to pack</span></div>
     <div class="charts" id="charts"></div>
   </section>
@@ -1356,15 +1363,30 @@ td.olby-ongoing{color:var(--mute);font-weight:600}
     <div id="captable"></div>
   </section>
 
+  <section data-tab="overview">
+    <div class="shead"><h2>Not moving</h2><span id="mvstucknote"></span></div>
+    <div id="mvstuck"></div>
+  </section>
+
+  <section data-tab="overview">
+    <div class="shead"><h2>When each order was last updated</h2><span id="mvordnote"></span></div>
+    <div id="mvord"></div>
+  </section>
+
   <section id="cwrap2" data-tab="followups">
     <div class="shead"><h2>Customer complaints</h2><span id="cnote"></span></div>
     <div class="cplaint" id="ccards"></div>
     <div id="ctable"></div>
   </section>
 
-  <section data-tab="followups">
-    <div class="shead"><h2>Flow</h2><span id="flownote"></span></div>
+  <section data-tab="movement">
+    <div class="shead"><h2>How long things sit</h2><span id="flownote"></span></div>
     <div id="flow"></div>
+  </section>
+
+  <section data-tab="movement">
+    <div class="shead"><h2>Movement history</h2><span id="mvlognote"></span></div>
+    <div id="mvlog"></div>
   </section>
 
   <section id="sampwrap" class="hide" data-tab="followups">
@@ -1394,7 +1416,7 @@ window.onerror=function(msg,src,line,col){
   }catch(e){}
   return false;
 };
-const VERSION='v43 · 15 Dec 2026';
+const VERSION='v44 · 28 Dec 2026';
 
 /* ============================================================
    WHERE THE DATA COMES FROM
@@ -1670,8 +1692,71 @@ function parse(wb,stamp){
             hol:num(find('holidays to deduct'))||0};
     writeUrl=String(find('write-back link')||find('write back link')||'').trim();
   }
-  return {orders,samples,target,output,pmap:pmap,famOut:famOut,
+  return {orders,samples,target,output,pmap:pmap,famOut:famOut,mv:parseMovement(wb),
           writeUrl:writeUrl,stamp:stamp||Date.now()};
+}
+
+
+/* ---------------- movement, written nightly by the sheet ----------------
+   PHF_Movement_Log.gs photographs the stage numbers every night and writes
+   two tabs. Reading them here means the history is the same on every phone,
+   and days when nobody opened the board still get counted. With the tabs
+   absent the board falls back to its own per-device readings, exactly as
+   before, so nothing breaks until the script is installed.
+   ------------------------------------------------------------------- */
+function isoD(v){
+  if(!v) return '';
+  if(v instanceof Date){
+    const p=function(n){return (n<10?'0':'')+n;};
+    return v.getFullYear()+'-'+p(v.getMonth()+1)+'-'+p(v.getDate());
+  }
+  return String(v).slice(0,10);
+}
+function parseMovement(wb){
+  const sn=wb.Sheets['Movement Snapshot'];
+  if(!sn) return null;
+  const sg=grid(sn);
+  if(!sg||sg.length<2) return null;
+  const h=sg[0].map(x=>String(x||'').trim()), k=n=>h.indexOf(n);
+  if(k('Key')<0) return null;
+  const last={}, lines=[];
+  for(let i=1;i<sg.length;i++){
+    const r=sg[i], key=String(r[k('Key')]||'').trim(); if(!key) continue;
+    const order=String(r[k('Order')]||key.split('|')[0]).trim();
+    const code=String(r[k('Item Code')]||'').trim(); if(!code) continue;
+    const rec={order:order,code:code,
+               first:isoD(r[k('First Seen')]),last:isoD(r[k('Last Moved')])};
+    lines.push(rec);
+    const mk=order+'|'+code;
+    /* the same code can sit on two rows of one order; keep the later move */
+    if(!last[mk]||(rec.last>last[mk].last)) last[mk]=rec;
+  }
+  if(!lines.length) return null;
+
+  const log=[], byDay={};
+  const lg=wb.Sheets['Movement Log'];
+  if(lg){
+    const gg=grid(lg);
+    if(gg&&gg.length>1){
+      const hh=gg[0].map(x=>String(x||'').trim()), q=n=>hh.indexOf(n);
+      for(let i=1;i<gg.length;i++){
+        const r=gg[i], d=isoD(r[q('Date')]); if(!d) continue;
+        const chg=num(r[q('Change')]), stage=String(r[q('Stage')]||'').trim();
+        if(!chg) continue;
+        log.push({d:d,order:String(r[q('Order')]||''),code:String(r[q('Item Code')]||''),
+                  desc:String(r[q('Description')]||''),stage:stage,chg:chg});
+        if(!byDay[d]) byDay[d]={d:d,moved:0,packed:0};
+        if(chg>0){
+          byDay[d].moved+=chg;
+          if(stage==='Packed'||stage==='Shipped') byDay[d].packed+=chg;
+        }
+      }
+    }
+  }
+  log.sort(function(a,b){return a.d<b.d?1:(a.d>b.d?-1:0);});
+  const daily=Object.keys(byDay).sort().map(function(d){return byDay[d];});
+  return {lines:lines,last:last,log:log,daily:daily,
+          first:daily.length?daily[0].d:'',watched:lines.length};
 }
 
 /* ---------------- history ---------------- */
@@ -1687,36 +1772,244 @@ function snapshot(d){
   return h;
 }
 function flowStats(d){
-  const h=jget(HKEY)||{};
-  const days=Object.keys(h).sort();
-  const enter={},pack={},lastMove={};
-  days.forEach(day=>{
-    const s=h[day].s;
-    for(const k in s){
-      const [p,i,kk]=s[k];
-      if(i>0&&!enter[k]) enter[k]=day;
-      if(kk>0&&!pack[k]) pack[k]=day;
-      const prev=lastMove[k];
-      if(!prev||prev.v[0]!==p||prev.v[1]!==i||prev.v[2]!==kk) lastMove[k]={day,v:[p,i,kk]};
-    }
-  });
   const dd=(a,b)=>Math.round((new Date(b)-new Date(a))/DAY);
-  const toPack=[];
-  for(const k in pack) if(enter[k]) toPack.push(dd(enter[k],pack[k]));
   const today=new Date().toISOString().slice(0,10);
+  const avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):null;
+  const mv=d.mv;
+  let lastMove={}, src, nDays, first, toPack=[];
+
+  if(mv){
+    /* the sheet's own record - one history, shared by every phone */
+    src='sheet'; nDays=mv.daily.length; first=mv.first;
+    for(const mk in mv.last){
+      const r=mv.last[mk];
+      lastMove[mk]={day:r.last||r.first||null, ever:!!r.last};
+    }
+    const enter={}, pack={};
+    mv.log.forEach(function(l){
+      if(l.chg<=0) return;
+      const k=l.order+'|'+l.code;
+      if(l.stage==='In Production'&&(!enter[k]||l.d<enter[k])) enter[k]=l.d;
+      if((l.stage==='Packed'||l.stage==='Shipped')&&(!pack[k]||l.d<pack[k])) pack[k]=l.d;
+    });
+    for(const k in pack) if(enter[k]&&enter[k]<=pack[k]) toPack.push(dd(enter[k],pack[k]));
+  }else{
+    /* no record in the sheet yet - fall back to this phone's own readings */
+    src='device';
+    const h=jget(HKEY)||{};
+    const days=Object.keys(h).sort();
+    nDays=days.length; first=days[0];
+    const enter={},pack={},lm={};
+    days.forEach(function(day){
+      const ss=h[day].s;
+      for(const k in ss){
+        const v=ss[k], p=v[0], i=v[1], kk=v[2];
+        if(i>0&&!enter[k]) enter[k]=day;
+        if(kk>0&&!pack[k]) pack[k]=day;
+        const prev=lm[k];
+        if(!prev||prev.v[0]!==p||prev.v[1]!==i||prev.v[2]!==kk) lm[k]={day:day,v:[p,i,kk]};
+      }
+    });
+    for(const k in pack) if(enter[k]) toPack.push(dd(enter[k],pack[k]));
+    for(const k in lm) lastMove[k]={day:lm[k].day,ever:true};
+  }
+
+  /* every item line still owing work */
   const idle=[];
   d.orders.forEach(o=>o.items.forEach(i=>{
-    if(i.qty-i.packed<=0) return;
-    const k=o.id+'|'+i.code, lm=lastMove[k];
+    const left=i.qty-i.packed-i.shipped;
+    if(left<=0) return;
+    const lm=lastMove[o.id+'|'+i.code];
+    const day=lm?lm.day:null;
     idle.push({order:o.id,cust:o.cust,code:i.code,desc:i.desc,cat:i.cat,
-      bal:i.qty-i.packed,stage:i.inp>0?'In production':(i.pur>0?'At purchase':'Not started'),
-      since:lm?lm.day:null,days:lm?dd(lm.day,today):null});
+      bal:left,
+      stage:i.inp>0?'In production':(i.pur>0?'At purchase':'Not started'),
+      since:day,days:day?dd(day,today):null,ever:lm?!!lm.ever:false});
   }));
   idle.sort(function(a,b){
     var ad=(a.days==null?-1:a.days), bd=(b.days==null?-1:b.days);
     return (bd-ad)||(b.bal-a.bal);});
-  const avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):null;
-  return {days:days.length,first:days[0],avgToPack:avg(toPack),samples:toPack.length,idle};
+
+  /* the same thing rolled up to one line per order */
+  const om={};
+  d.orders.forEach(function(o){
+    const left=o.qty-o.packed-o.shipped;
+    if(left<=0) return;
+    let best=null, ever=false;
+    o.items.forEach(function(i){
+      const lm=lastMove[o.id+'|'+i.code];
+      if(lm&&lm.day){ if(!best||lm.day>best) best=lm.day; if(lm.ever) ever=true; }
+    });
+    om[o.id]={id:o.id,cust:o.cust,bal:left,lines:o.items.length,
+              since:best,days:best?dd(best,today):null,ever:ever};
+  });
+  const orders=Object.keys(om).map(function(k){return om[k];}).sort(function(a,b){
+    var ad=(a.days==null?99999:a.days), bd=(b.days==null?99999:b.days);
+    return (bd-ad)||(b.bal-a.bal);});
+
+  return {src:src,days:nDays,first:first,avgToPack:avg(toPack),samples:toPack.length,
+          idle:idle,orders:orders,daily:mv?mv.daily:[],log:mv?mv.log:[],
+          watched:mv?mv.watched:0,
+          lastDay:(mv&&mv.daily.length)?mv.daily[mv.daily.length-1]:null};
+}
+
+/* how still is too still */
+const STUCK_DAYS=14;
+
+/* pieces packed per day, against the rate the board says you need */
+function mvBars(days,target,W,H){
+  if(!days||!days.length) return '';
+  const n=days.length, gap=n>40?1:2, bw=(W-gap*(n-1))/n;
+  let mx=target||1;
+  days.forEach(function(x){ if(x.packed>mx) mx=x.packed; });
+  mx=mx*1.16;
+  const plot=H-20;
+  let b='';
+  days.forEach(function(x,i){
+    const bh=Math.max(x.packed>0?2:0,(x.packed/mx)*plot);
+    b+='<rect x="'+(i*(bw+gap)).toFixed(1)+'" y="'+(plot-bh).toFixed(1)+
+       '" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="1.5" fill="'+
+       ((target&&x.packed>=target)?'var(--packed)':'var(--dim)')+'"><title>'+
+       x.d+': '+fmt(x.packed)+' packed, '+fmt(x.moved)+' moved</title></rect>';
+  });
+  if(target>0){
+    const ty=plot-(target/mx)*plot;
+    b+='<line x1="0" y1="'+ty.toFixed(1)+'" x2="'+W+'" y2="'+ty.toFixed(1)+
+       '" stroke="var(--overdue)" stroke-width="1" stroke-dasharray="4 3"/>'+
+       '<text x="'+(W-4)+'" y="'+Math.max(11,ty-5).toFixed(1)+'" text-anchor="end" '+
+       'font-size="10.5" fill="var(--overdue)">need '+fmt(target)+' a day</text>';
+  }
+  const step=Math.max(1,Math.ceil(n/7));
+  for(let i=0;i<n;i+=step){
+    const dt=new Date(days[i].d);
+    b+='<text x="'+(i*(bw+gap)+bw/2).toFixed(1)+'" y="'+(H-4)+'" text-anchor="middle" '+
+       'font-size="10.5" fill="var(--dim)">'+
+       dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'</text>';
+  }
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" '+
+         'preserveAspectRatio="xMidYMid meet">'+b+'</svg>';
+}
+
+function mvAgo(n){
+  if(n==null) return 'never';
+  if(n===0) return 'today';
+  if(n===1) return 'yesterday';
+  return n+' days ago';
+}
+function mvNudge(fs){
+  if(fs.src==='sheet') return '';
+  return '<div class="impwarn">This is worked out from this phone alone, and only counts '+
+    'days somebody opened the board. Running <b>PHF_Movement_Log.gs</b> once inside the '+
+    'order tracker sheet keeps the record there instead, the same for everyone.</div>';
+}
+
+/* ---- the strip and chart at the top of Overview ---- */
+function renderMoveTop(fs){
+  const req=requiredPerDay();
+  const target=req?req.rate:0;
+  const stuck=fs.idle.filter(function(i){return i.days==null||i.days>=STUCK_DAYS;});
+  let stuckPcs=0; stuck.forEach(function(i){stuckPcs+=i.bal;});
+  const quiet=fs.orders.filter(function(o){return o.days==null||o.days>=STUCK_DAYS;});
+  const L=fs.lastDay;
+
+  $('#mvnote').textContent = fs.src==='sheet'
+    ? (fs.days?fs.days+' days recorded in the sheet since '+
+        new Date(fs.first).toLocaleDateString('en-GB',{day:'numeric',month:'short'})
+      :'the sheet is recording, nothing has changed yet')
+    : 'from this phone only — not yet recorded in the sheet';
+
+  const cell=function(k,v,cls,sub){
+    return '<div class="stat'+(cls?' '+cls:'')+'"><div class="k">'+k+'</div>'+
+           '<div class="v">'+v+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+'</div>';};
+
+  $('#mvstrip').innerHTML=
+    cell('Last movement', L?fmt(L.moved):'—', L?'':'hot',
+         L?('pieces, '+new Date(L.d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})
+           ):'nothing recorded')+
+    cell('Packed that day', L?fmt(L.packed):'—',
+         (L&&target&&L.packed>=target)?'':'hot',
+         target?('need '+fmt(target)+' a day'):'no target date set')+
+    cell('Lines not moving', fmt(stuck.length), stuck.length?'hot':'',
+         fmt(stuckPcs)+' pieces, '+STUCK_DAYS+'+ days')+
+    cell('Orders gone quiet', fmt(quiet.length), quiet.length?'hot':'',
+         'of '+fs.orders.length+' still open');
+
+  $('#mvchart').innerHTML = fs.daily.length
+    ? mvBars(fs.daily.slice(-30),target,760,180)+mvNudge(fs)
+    : '<div class="impwarn">No day-by-day record yet. '+
+      (fs.src==='sheet'
+        ? 'The first bar appears the night after someone changes a number in the sheet.'
+        : 'Install <b>PHF_Movement_Log.gs</b> in the sheet and this fills in by itself.')+
+      '</div>';
+}
+
+/* ---- the two tables lower down Overview ---- */
+function renderMoveTables(fs){
+  const stuck=fs.idle.filter(function(i){return i.days==null||i.days>=STUCK_DAYS;});
+  let pcs=0; stuck.forEach(function(i){pcs+=i.bal;});
+  $('#mvstucknote').textContent=stuck.length
+    ? fmt(stuck.length)+' item lines holding '+fmt(pcs)+' pieces, still for '+STUCK_DAYS+'+ days'
+    : 'nothing has been still that long';
+  $('#mvstuck').innerHTML = stuck.length
+    ? '<table><thead><tr><th>Item</th><th>Description</th><th>Order</th><th>Stage</th>'+
+      '<th style="text-align:right">Pieces left</th><th style="text-align:right">Days still</th>'+
+      '</tr></thead><tbody>'+
+      stuck.slice(0,12).map(function(i){
+        return '<tr><td class="code">'+i.code+'</td><td>'+i.desc+'</td>'+
+          '<td class="code">'+i.order+'</td><td>'+i.stage+'</td>'+
+          '<td class="n"><b>'+fmt(i.bal)+'</b></td><td class="n">'+
+          (i.days==null?'never moved'
+            :(i.ever?i.days:'<span title="first seen '+i.days+
+              ' days ago, never moved since">never moved</span>'))+
+          '</td></tr>';}).join('')+
+      '</tbody></table>'+
+      (stuck.length>12?'<div class="impwarn">Showing the 12 longest. The rest are on the '+
+        '<b>Movement</b> tab.</div>':'')
+    : '<div class="impwarn good">Every open item line has moved in the last '+STUCK_DAYS+
+      ' days.</div>';
+
+  const q=fs.orders;
+  $('#mvordnote').textContent=q.length?'longest silence first':'no open orders';
+  $('#mvord').innerHTML = q.length
+    ? '<table><thead><tr><th>Order</th><th>Customer</th>'+
+      '<th style="text-align:right">Pieces left</th><th>Last updated</th></tr></thead><tbody>'+
+      q.slice(0,12).map(function(o){
+        const bad=(o.days==null||o.days>=STUCK_DAYS);
+        return '<tr><td class="code">'+o.id+'</td><td>'+o.cust+'</td>'+
+          '<td class="n"><b>'+fmt(o.bal)+'</b></td>'+
+          '<td'+(bad?' style="color:var(--overdue);font-weight:600"':'')+'>'+
+          (o.ever?mvAgo(o.days):'never updated')+'</td></tr>';}).join('')+
+      '</tbody></table>'+
+      '<div class="impwarn">A long silence does not prove nothing happened. '+
+      'It proves nobody wrote it down.</div>'
+    : '';
+}
+
+/* ---- the full log, on the Movement tab ---- */
+function renderMoveLog(fs){
+  const lg=fs.log;
+  $('#mvlognote').textContent = fs.src!=='sheet'
+    ? 'needs the sheet script'
+    : (lg.length?fmt(lg.length)+' changes recorded':'nothing recorded yet');
+  if(fs.src!=='sheet'){ $('#mvlog').innerHTML=mvNudge(fs); return; }
+  if(!lg.length){
+    $('#mvlog').innerHTML='<div class="impwarn">The sheet is watching '+fmt(fs.watched)+
+      ' item lines. The first entries appear the night after someone changes a number.</div>';
+    return;
+  }
+  $('#mvlog').innerHTML=
+    '<table><thead><tr><th>Date</th><th>Order</th><th>Item</th><th>Description</th>'+
+    '<th>Stage</th><th style="text-align:right">Change</th></tr></thead><tbody>'+
+    lg.slice(0,300).map(function(m){
+      return '<tr><td>'+new Date(m.d).toLocaleDateString('en-GB',
+               {day:'2-digit',month:'short',year:'2-digit'})+'</td>'+
+        '<td class="code">'+m.order+'</td><td class="code">'+m.code+'</td>'+
+        '<td>'+m.desc+'</td><td>'+m.stage+'</td>'+
+        '<td class="n" style="color:'+(m.chg>0?'var(--ontrack)':'var(--overdue)')+
+        ';font-weight:700">'+(m.chg>0?'+':'')+fmt(m.chg)+'</td></tr>';}).join('')+
+    '</tbody></table>'+
+    (lg.length>300?'<div class="impwarn">Showing the 300 most recent of '+fmt(lg.length)+
+      '.</div>':'');
 }
 
 /* ---------------- urgency ---------------- */
@@ -2175,9 +2468,10 @@ function render(d){
   // families
   const fam={};
   SHOWNLIVE.forEach(o=>o.items.forEach(i=>{
-    const f=fam[i.cat]||(fam[i.cat]={qty:0,pur:0,inp:0,packed:0,none:0});
-    f.qty+=i.qty;f.pur+=i.pur;f.inp+=i.inp;f.packed+=i.packed;f.none+=i.none;}));
-  const fl=Object.entries(fam).map(([k,v])=>({name:k,...v,bal:v.qty-v.packed}))
+    const f=fam[i.cat]||(fam[i.cat]={qty:0,pur:0,inp:0,packed:0,shipped:0,none:0});
+    f.qty+=i.qty;f.pur+=i.pur;f.inp+=i.inp;f.packed+=i.packed;f.none+=i.none;
+    f.shipped+=i.shipped;}));
+  const fl=Object.entries(fam).map(([k,v])=>({name:k,...v,bal:v.qty-v.packed-v.shipped}))
     .filter(f=>f.bal>0).sort((a,b)=>b.bal-a.bal);
   const mx=Math.max(1,...fl.map(f=>f.bal));
   $('#famnote').textContent=fl.length+' families · live orders only'+
@@ -2188,7 +2482,7 @@ function render(d){
       <div class="nm">${f.name}</div>
       <div class="bar">${f.pur?`<i class="p" style="width:${w(f.pur)}%"></i>`:''}${f.inp?`<i class="i" style="width:${w(f.inp)}%"></i>`:''}</div>
       <div class="qty">${fmt(f.bal)}</div>
-      <div class="pc">${f.qty?Math.round(f.packed/f.qty*100):0}%</div>
+      <div class="pc">${f.qty?Math.round((f.packed+f.shipped)/f.qty*100):0}%</div>
     </div>`;}).join('')||'<div class="famrow"><div class="nm">Nothing outstanding.</div></div>';
 
   renderCharts();
@@ -2197,13 +2491,17 @@ function render(d){
 
   // flow
   const fs=flowStats(d);
+  renderMoveTop(fs);
+  renderMoveTables(fs);
+  renderMoveLog(fs);
   const top=fs.idle.slice(0,10);
-  $('#flownote').textContent=fs.days<=1
+  $('#flownote').textContent=(fs.days<=1
     ? 'building history — one reading so far'
-    : `${fs.days} days of history since ${new Date(fs.first).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`;
+    : `${fs.days} days of history since ${new Date(fs.first).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`)
+    +(fs.src==='sheet'?' · kept in the sheet':' · this phone only');
   $('#flow').innerHTML=`
     <div class="mstat" style="margin-bottom:12px">
-      <div><div class="k">Readings kept</div><div class="v">${fs.days}</div></div>
+      <div><div class="k">Days recorded</div><div class="v">${fs.days}</div></div>
       <div><div class="k">Avg days production &rarr; packed</div><div class="v">${fs.avgToPack!=null?fs.avgToPack:'—'}</div></div>
       <div><div class="k">Items measured</div><div class="v">${fs.samples}</div></div>
       <div><div class="k">Items outstanding</div><div class="v">${fmt(fs.idle.length)}</div></div>
@@ -2226,7 +2524,10 @@ function render(d){
     'Receiving, polish and final polish all count as In production.<br>'+
     'Reading from <b>'+(route||'a local file')+'</b>, checked every 10 minutes. '+
     'Google refreshes a published sheet a few minutes after you edit it.<br>'+
-    'Every reading is kept so the board can work out how long things sit at each stage — use Export history to take that data out.';
+    (fs.src==='sheet'
+      ? 'Movement is recorded in the sheet every night, so every phone sees the same history.'
+      : 'How long things sit is worked out from this phone\'s own readings. Install '+
+        '<b>PHF_Movement_Log.gs</b> in the sheet to keep that record in one place instead.');
   $('#drop').classList.add('hide'); $('#board').classList.remove('hide');
   renderNav();
   showTab(TAB);            // draws whichever tab is open, at its real width
@@ -2336,7 +2637,8 @@ function complaintModal(cust){
 /* ---------------- section tabs ---------------- */
 /* Production and Follow-ups tabs removed 8 Dec 2026 (not used). Their sections stay
    in the page, hidden, so nothing that fills them can fail. */
-const TABS=[{k:'overview',n:'Overview'},{k:'timeline',n:'Timeline'},
+const TABS=[{k:'overview',n:'Overview'},{k:'movement',n:'Movement'},
+            {k:'timeline',n:'Timeline'},
             {k:'factory',n:'Factory'},
             {k:'orders',n:'Orders'},{k:'done',n:'Completed'},
             {k:'planning',n:'Planning'}];
@@ -3277,7 +3579,7 @@ function renderCharts(){
   const cust={},fam={},stage={'At purchase':0,'In production':0,'Packed':0,'Not started':0};
   let bal=0;
   LIVE.forEach(o=>o.items.forEach(i=>{
-    const b=i.qty-i.packed;
+    const b=i.qty-i.packed-i.shipped;
     if(b>0){cust[o.cust]=(cust[o.cust]||0)+b; fam[i.cat]=(fam[i.cat]||0)+b; bal+=b;}
     stage['At purchase']+=i.pur; stage['In production']+=i.inp;
     stage['Packed']+=i.packed; stage['Not started']+=i.none;
@@ -3312,7 +3614,7 @@ function renderCapacity(){
   const end=new Date(t.date);
   const days=workingDays(today,end,t.week,t.hol);
   const fam={}; let bal=0;
-  LIVE.forEach(o=>o.items.forEach(i=>{const b=i.qty-i.packed;
+  LIVE.forEach(o=>o.items.forEach(i=>{const b=i.qty-i.packed-i.shipped;
     if(b>0){fam[i.cat]=(fam[i.cat]||0)+b; bal+=b;}}));
   const rate=Math.ceil(bal/days);
   const past=end<today;
@@ -4064,7 +4366,7 @@ function weeklyPlanBody(){
   const FC={S:'#1272CC',F:'#8A3FD1',C:'#0F9E6E',RF:'#B8860B'};
   const split=function(o){
     const m={S:0,F:0,C:0,RF:0};
-    o.items.forEach(function(i){ const b=i.qty-i.packed; if(b>0) m[wfamOf(i)]+=b; });
+    o.items.forEach(function(i){ const b=i.qty-i.packed-i.shipped; if(b>0) m[wfamOf(i)]+=b; });
     return m;
   };
   const famBal={S:0,F:0,C:0,RF:0};
@@ -4999,7 +5301,8 @@ function orderModal(id){
 }
 function paintOrder(){
   const o=DATA.orders.find(x=>x.id===ORDID); if(!o) return;
-  const all=o.items.slice().sort((a,b)=>(b.qty-b.packed)-(a.qty-a.packed)||b.qty-a.qty);
+  const all=o.items.slice().sort((a,b)=>
+    (b.qty-b.packed-b.shipped)-(a.qty-a.packed-a.shipped)||b.qty-a.qty);
   all.forEach(function(i){ i._f=wfamOf(i); });
   const items=(ORDFAM==='all')?all:all.filter(function(i){return i._f===ORDFAM;});
 
@@ -5025,7 +5328,7 @@ function paintOrder(){
       const li=all.filter(function(i){return i._f===f.k;});
       if(!li.length) return null;
       return {n:f.n,k:f.k,lines:li.length,qty:sum(li,'qty'),pur:sum(li,'pur'),
-              inp:sum(li,'inp'),packed:sum(li,'packed')};
+              inp:sum(li,'inp'),packed:sum(li,'packed'),shipped:sum(li,'shipped')};
     }).filter(Boolean).sort(function(a,b){return b.qty-a.qty;});
     split='<table style="margin-bottom:16px"><thead><tr><th>Family</th>'+
       '<th style="text-align:right">Items</th><th style="text-align:right">Qty</th>'+
@@ -5033,13 +5336,13 @@ function paintOrder(){
       '<th style="text-align:right">Packed</th><th style="text-align:right">To pack</th>'+
       '<th style="text-align:right">Done</th></tr></thead><tbody>'+
       rows.map(function(r){
-        const d=r.qty?Math.round(r.packed/r.qty*100):0;
+        const d=r.qty?Math.round((r.packed+r.shipped)/r.qty*100):0;
         return '<tr><td><b>'+r.n+'</b></td><td class="n">'+r.lines+'</td>'+
           '<td class="n">'+fmt(r.qty)+'</td>'+
           '<td class="n" style="color:var(--purchase)">'+(r.pur?fmt(r.pur):'—')+'</td>'+
           '<td class="n" style="color:var(--inprod)">'+(r.inp?fmt(r.inp):'—')+'</td>'+
           '<td class="n" style="color:var(--packed)">'+(r.packed?fmt(r.packed):'—')+'</td>'+
-          '<td class="n"><b>'+fmt(r.qty-r.packed)+'</b></td>'+
+          '<td class="n"><b>'+fmt(r.qty-r.packed-r.shipped)+'</b></td>'+
           '<td class="n">'+d+'%</td></tr>';
       }).join('')+'</tbody></table>';
   }
@@ -5067,17 +5370,18 @@ function paintOrder(){
         '<td class="n" style="color:var(--purchase)">'+(i.pur?fmt(i.pur):'—')+'</td>'+
         '<td class="n" style="color:var(--inprod)">'+(i.inp?fmt(i.inp):'—')+'</td>'+
         '<td class="n" style="color:var(--packed)">'+(i.packed?fmt(i.packed):'—')+'</td>'+
-        '<td class="n"><b>'+fmt(i.qty-i.packed)+'</b></td></tr>';
+        '<td class="n"><b>'+fmt(i.qty-i.packed-i.shipped)+'</b></td></tr>';
     }).join('')+'</tbody></table>');
 }
 
 function familyModal(){
   const fam={};
   LIVE.forEach(o=>o.items.forEach(i=>{
-    const f=fam[i.cat]||(fam[i.cat]={qty:0,pur:0,inp:0,packed:0,none:0,c:new Set()});
+    const f=fam[i.cat]||(fam[i.cat]={qty:0,pur:0,inp:0,packed:0,shipped:0,none:0,c:new Set()});
     f.qty+=i.qty;f.pur+=i.pur;f.inp+=i.inp;f.packed+=i.packed;f.none+=i.none;
-    if(i.qty-i.packed>0) f.c.add(o.cust);}));
-  const fl=Object.entries(fam).map(([k,v])=>({name:k,...v,bal:v.qty-v.packed}))
+    f.shipped+=i.shipped;
+    if(i.qty-i.packed-i.shipped>0) f.c.add(o.cust);}));
+  const fl=Object.entries(fam).map(([k,v])=>({name:k,...v,bal:v.qty-v.packed-v.shipped}))
     .filter(f=>f.bal>0).sort((a,b)=>b.bal-a.bal);
   const tot=fl.reduce((s,f)=>s+f.bal,0);
   openModal('Pieces still to produce',fmt(tot)+' pieces across '+fl.length+' families · live orders only',
@@ -5242,7 +5546,8 @@ async function getViaTabs(id,fetchTab){
   }
   const Sheets={Orders:orders}, SheetNames=['Orders'];
   const got=await Promise.all(names.concat(['Sampling','Targets','Daily Output',
-      'Process Map','S Output','F Output','C Output','RF Output'])
+      'Process Map','S Output','F Output','C Output','RF Output',
+      'Movement Snapshot','Movement Log'])
     .map(n=>fetchTab(id,n).then(s=>[n,s]).catch(()=>null)));
   got.forEach(x=>{ if(x){Sheets[x[0]]=x[1]; SheetNames.push(x[0]);} });
   return {wb:{SheetNames,Sheets},sig:SheetNames.length+':'+JSON.stringify(g).length};
