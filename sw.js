@@ -13,14 +13,15 @@
    back — including "file not found" — and then handed that same failure out
    for ever, long after the missing file had been uploaded. */
 
-const CACHE = 'phf-board-v15';        // bumped: throws away every older cache
+const CACHE = 'phf-board-v16';        // bumped: throws away every older cache
 const SHELL = [
   './',
   './index.html',
   './xlsx.full.min.js',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './favicon-32.png'
 ];
 
 self.addEventListener('install', e => {
