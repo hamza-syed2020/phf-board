@@ -46,7 +46,7 @@ if(typeof XLSX==='undefined'){
    so they stay readable on white. */
 html[data-theme="light"]{
   --void:#EEF1F2; --panel:#FFFFFF; --panel2:#E7EBEC; --line:#D9DEE1;
-  --ink:#0F1316; --mute:#555E66; --dim:#878F96;
+  --ink:#0F1316; --mute:#555E66; --dim:#6C757C;
   --ontrack:#2B5E4B; --watch:#9A7312; --behind:#A8571B; --overdue:#8C1D22; --done:#9BA3A9;
   --purchase:#3E5C72; --inprod:#6A6256; --packed:#2B5E4B; --sample:#6B4A63;
   --shipped:#1B4A52;
@@ -83,22 +83,28 @@ body{background:var(--void);
 .num,td.n,.qty{font-family:'PHFDIN',"IBM Plex Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
 h1,h2,.oid,.stat .v{font-family:"Archivo","Segoe UI Semibold","Segoe UI",sans-serif;letter-spacing:-.015em}
 
-header{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;flex-wrap:wrap;
-  padding-bottom:13px;margin-bottom:18px;border-bottom:1px solid var(--line);position:relative}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  padding-bottom:11px;margin-bottom:13px;border-bottom:1px solid var(--line);position:relative}
+.brand{display:flex;align-items:center;gap:0;min-width:0}
+.bmark{border-left:1px solid var(--line);padding-left:15px;margin-left:15px;min-width:0}
+@media(max-width:520px){.bmark{padding-left:11px;margin-left:11px}}
 header::after{content:"";position:absolute;left:0;bottom:-1px;width:170px;height:1px;
   background:var(--ontrack);box-shadow:0 0 11px var(--ontrack)}
-.brand img{display:block;height:62px;width:auto;margin-bottom:10px;
+.brand img{display:block;height:37px;width:auto;margin-bottom:0;flex:none;
   filter:var(--logo);transition:filter .25s ease}
-.brand h1{font-size:12.5px;font-weight:600;line-height:1;letter-spacing:.26em;
-  text-transform:uppercase;color:var(--mute)}
+.brand h1{font-size:12.5px;font-weight:700;line-height:1;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--ink)}
 @media (max-width:760px){
-  .brand img{height:42px;margin-bottom:8px}
-  .brand h1{font-size:11px;letter-spacing:.18em}
+  .brand img{height:28px;margin-bottom:0}
+  .brand h1{font-size:11px;letter-spacing:.14em}
 }
-.brand p{color:var(--mute);font-size:12.5px;margin-top:4px;letter-spacing:.05em}
-.rightbar{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}
-.clock{text-align:right}.clock .d{font-size:19px;font-weight:600}
-.clock .t{color:var(--mute);font-size:13px;font-family:'PHFDIN',"IBM Plex Mono",Consolas,monospace}
+.brand p{color:var(--mute);font-size:10.5px;margin-top:5px;letter-spacing:.05em;line-height:1}
+.rightbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:flex-end}
+.toolbar{display:flex;align-items:center;margin:-7px 0 16px}
+.toolbar .src{flex-wrap:wrap;row-gap:7px}
+@media print{.toolbar{display:none}}
+.clock{text-align:right}.clock .d{font-size:14px;font-weight:600;white-space:nowrap}
+.clock .t{color:var(--mute);font-size:11px;font-family:'PHFDIN',"IBM Plex Mono",Consolas,monospace}
 .src{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--mute);
   font-family:'PHFDIN',"IBM Plex Mono",Consolas,monospace}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ontrack);flex:none;box-shadow:0 0 9px var(--ontrack)}
@@ -126,8 +132,45 @@ button.quiet:hover{color:var(--ink);border-color:var(--dim)}
 .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;
   background:var(--line);border:1px solid var(--line);margin-bottom:22px}
 .stat{background:var(--panel);padding:11px 14px}
-.stat .k{font-size:9.5px;text-transform:uppercase;letter-spacing:.13em;color:var(--dim)}
+.stat .k{font-size:9.5px;text-transform:uppercase;letter-spacing:.11em;color:var(--mute);font-weight:600}
 .stat .s{font-size:10px;color:var(--mute);margin-top:3px;line-height:1.3}
+
+/* board-level status pills (the .pill rules are scoped to #wkroot) */
+.pill{display:inline-block;font-family:'PHFDIN',sans-serif;font-size:10px;
+  letter-spacing:.09em;text-transform:uppercase;padding:2px 7px;border-radius:2px;
+  border:1px solid currentColor;white-space:nowrap;font-weight:600}
+.pill.ok,.pill.good{color:var(--ontrack)}
+.pill.warn{color:var(--watch)}
+.pill.late{color:var(--overdue);font-weight:700}
+/* ---- alert bar and spot check ---- */
+.alertbar{display:flex;align-items:stretch;border:1px solid var(--overdue);
+  background:var(--panel);margin:0 0 16px;border-radius:3px;overflow:hidden}
+.alertbar .ab-i{width:44px;flex:none;display:flex;align-items:center;justify-content:center;
+  background:var(--overdue);color:#fff;font-family:'PHFDIN',sans-serif;font-size:21px;
+  font-weight:700}
+.alertbar .ab-b{flex:1;padding:11px 14px;font-size:13px;color:var(--ink);line-height:1.55}
+.alertbar .ab-b b{color:var(--overdue)}
+.alertbar .ab-b span{display:block;margin-top:5px;font-size:11.5px;color:var(--mute);
+  line-height:1.6}
+.alertbar .ab-n{width:54px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-family:'PHFDIN',sans-serif;font-size:23px;font-weight:700;color:var(--overdue);
+  border-left:1px solid var(--line)}
+td .miss{color:var(--overdue);font-size:11px;letter-spacing:.05em}
+.spotcard{border:1px solid var(--line);border-left:3px solid var(--watch);
+  background:var(--panel);padding:14px 16px;margin-bottom:12px}
+.spotcard.done{border-left-color:var(--ontrack)}
+.spotcard.bad{border-left-color:var(--overdue)}
+.spotcard .sc-k{font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--dim);font-family:'PHFDIN',sans-serif}
+.spotcard .sc-v{font-family:'PHFDIN',"IBM Plex Mono",monospace;font-size:27px;
+  color:var(--ink);margin-top:5px;line-height:1.1}
+.spotcard .sc-d{font-size:12.5px;color:var(--mute);margin-top:4px}
+.spotcard .sc-t{margin-top:11px;width:auto}
+.spotcard .sc-t td{padding:3px 22px 3px 0;border:0;font-size:12px}
+.spotcard .sc-t td:first-child{color:var(--dim);font-size:10px;letter-spacing:.11em;
+  text-transform:uppercase}
+.impwarn.bad{border-left-color:var(--overdue)}
+@media(max-width:620px){.alertbar .ab-n{display:none}}
 .mvrows{display:flex;flex-direction:column;gap:2px}
 .mvrow{display:grid;grid-template-columns:168px 1fr 92px;align-items:center;gap:14px;
   padding:9px 0;border-bottom:1px solid var(--line)}
@@ -266,8 +309,8 @@ td b{color:var(--ink)}
 @media (max-width:760px){
   body{padding:12px 12px calc(24px + env(safe-area-inset-bottom));font-size:14px}
   header{padding-bottom:10px;margin-bottom:14px;gap:10px}
-  .brand h1{font-size:21px}
-  .brand p{font-size:10.5px}
+  .brand h1{font-size:12px;letter-spacing:.14em}
+  .brand p{font-size:9px}
   .rightbar{width:100%;justify-content:space-between;align-items:center;gap:10px}
   .clock{text-align:left}
   .clock .d{font-size:13px}
@@ -575,8 +618,8 @@ footer{color:var(--dim);font-size:11.5px;border-top:1px solid var(--line);paddin
 @media (max-width:760px){
   body{padding:12px 12px calc(24px + env(safe-area-inset-bottom));font-size:14px}
   header{padding-bottom:10px;margin-bottom:14px;gap:10px}
-  .brand h1{font-size:21px}
-  .brand p{font-size:10.5px}
+  .brand h1{font-size:12px;letter-spacing:.14em}
+  .brand p{font-size:9px}
   .rightbar{width:100%;justify-content:space-between;align-items:center;gap:10px}
   .clock{text-align:left}
   .clock .d{font-size:13px}
@@ -1223,10 +1266,17 @@ td.olby-ongoing{color:var(--mute);font-weight:600}
   <div class="brand">
     <img id="logo" src="logo.png" srcset="logo.png 1x, logo@2x.png 2x"
          alt="Professional — Envision Life">
-    <h1>Production Board</h1>
-    <p>PROFESSIONAL HOSPITAL FURNISHERS &middot; SIALKOT <span id="ver" style="color:var(--ontrack)"></span></p>
+    <div class="bmark">
+      <h1>Production Board</h1>
+      <p>PROFESSIONAL HOSPITAL FURNISHERS &middot; SIALKOT <span id="ver" style="color:var(--ontrack)"></span></p>
+    </div>
   </div>
   <div class="rightbar">
+    <div class="clock"><div class="d" id="today"></div><div class="t" id="now"></div></div>
+  </div>
+</header>
+
+<div class="toolbar">
     <div class="src hide" id="srcbox">
       <span class="dot" id="dot"></span><span id="srctext"></span>
       <span id="checktext" style="color:var(--dim)"></span>
@@ -1239,9 +1289,7 @@ td.olby-ongoing{color:var(--mute);font-weight:600}
       <button id="reload">Refresh now</button>
       <button id="export">Export history</button>
     </div>
-    <div class="clock"><div class="d" id="today"></div><div class="t" id="now"></div></div>
-  </div>
-</header>
+</div>
 
 <div id="crash" class="hide"></div>
 
@@ -1266,6 +1314,7 @@ td.olby-ongoing{color:var(--mute);font-weight:600}
   <div id="filtbar" class="hide"></div>
   <div class="strip" id="strip"></div>
 
+  <div id="alertbar"></div>
   <nav class="nav" id="nav"></nav>
 
   <section id="tlwrap" data-tab="timeline">
@@ -1409,6 +1458,16 @@ td.olby-ongoing{color:var(--mute);font-weight:600}
   </section>
 
   <section data-tab="movement">
+    <div class="shead"><h2>Who entered what, day by day</h2><span id="accnote"></span></div>
+    <div id="acc"></div>
+  </section>
+
+  <section data-tab="movement">
+    <div class="shead"><h2>This week's check</h2><span id="spotnote"></span></div>
+    <div id="spot"></div>
+  </section>
+
+  <section data-tab="movement">
     <div class="shead"><h2>How long a batch takes</h2><span id="mvleadnote"></span></div>
     <div id="mvlead"></div>
   </section>
@@ -1450,7 +1509,7 @@ window.onerror=function(msg,src,line,col){
   }catch(e){}
   return false;
 };
-const VERSION='v45 · 30 Dec 2026';
+const VERSION='v46 · 30 Dec 2026';
 
 /* ============================================================
    WHERE THE DATA COMES FROM
@@ -1727,6 +1786,7 @@ function parse(wb,stamp){
     writeUrl=String(find('write-back link')||find('write back link')||'').trim();
   }
   return {orders,samples,target,output,pmap:pmap,famOut:famOut,mv:parseMovement(wb),
+          acc:parseAccount(wb),spot:parseSpot(wb),
           writeUrl:writeUrl,stamp:stamp||Date.now()};
 }
 
@@ -1963,6 +2023,202 @@ function mvNudge(fs){
     'order tracker sheet keeps the record there instead, the same for everyone.</div>';
 }
 
+
+
+/* ---------------- accountability ----------------
+   Two tabs in the sheet. "Accountability" is one row a day, worked out by
+   formula from the movement log, with four columns only the owner can edit
+   (Google enforces that, not this page). "Spot Checks" is one row a week for
+   the owner's verdict. The board only reads them.
+   ------------------------------------------------------------------- */
+function parseAccount(wb){
+  const sh=wb.Sheets['Accountability']; if(!sh) return null;
+  const g=grid(sh); if(!g||g.length<2) return null;
+  const h=g[0].map(x=>String(x||'').trim()), k=n=>h.indexOf(n);
+  if(k('Date')<0||k('Status')<0) return null;
+  const out=[];
+  for(let i=1;i<g.length;i++){
+    const d=isoD(g[i][k('Date')]); if(!d) continue;
+    out.push({d:d, day:String(g[i][k('Day')]||''),
+      prod:num(g[i][k('Into production')]), pack:num(g[i][k('Packed')]),
+      ship:num(g[i][k('Shipped')]), st:String(g[i][k('Status')]||'').trim(),
+      by:String(g[i][k('Dismissed by')]||'').trim(),
+      on:isoD(g[i][k('Dismissed on')]), why:String(g[i][k('Reason')]||'').trim()});
+  }
+  return out.length?out:null;
+}
+function parseSpot(wb){
+  const sh=wb.Sheets['Spot Checks']; if(!sh) return null;
+  const g=grid(sh); if(!g||g.length<2) return null;
+  const h=g[0].map(x=>String(x||'').trim()), k=n=>h.indexOf(n);
+  if(k('Week')<0) return null;
+  const m={};
+  for(let i=1;i<g.length;i++){
+    const w=String(g[i][k('Week')]||'').trim(); if(!w) continue;
+    m[w]={w:w, start:String(g[i][k('Week starting')]||''),
+      on:isoD(g[i][k('Checked on')]),
+      found:String(g[i][k('Pieces actually found')]||'').trim(),
+      verdict:String(g[i][k('Verdict')]||'').trim(),
+      note:String(g[i][k('Note')]||'').trim()};
+  }
+  return m;
+}
+
+/* ISO week, so the sheet and the board always name a week the same way */
+function isoWeek(d){
+  const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  t.setUTCDate(t.getUTCDate()-((t.getUTCDay()+6)%7)+3);
+  const f=new Date(Date.UTC(t.getUTCFullYear(),0,4));
+  const wk=1+Math.round(((t-f)/86400000-3+((f.getUTCDay()+6)%7))/7);
+  return t.getUTCFullYear()+'-W'+(wk<10?'0':'')+wk;
+}
+/* one fixed number per week, so every phone picks the same entry to check
+   and nobody can reload until they get an easy one */
+function hash32(s){
+  let h=2166136261;
+  for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; }
+  return h;
+}
+function weekPick(log,wk){
+  if(!log||!log.length) return null;
+  const rows=log.filter(function(m){
+    return m.chg>0 && isoWeek(new Date(m.d+'T00:00:00'))===wk; });
+  if(!rows.length) return null;
+  rows.sort(function(a,b){
+    const x=a.d+'|'+a.order+'|'+a.code+'|'+a.stage, y=b.d+'|'+b.order+'|'+b.code+'|'+b.stage;
+    return x<y?-1:(x>y?1:0); });
+  return rows[hash32(wk)%rows.length];
+}
+
+/* days with nothing at all recorded, that the owner has not yet signed off */
+function openFlags(d){
+  if(!d.acc) return [];
+  return d.acc.filter(function(r){ return r.st==='NO ENTRY' && !r.by; });
+}
+
+function renderAlertBar(d){
+  const bar=$('#alertbar'); if(!bar) return;
+  const open=openFlags(d);
+  if(!open.length){ bar.innerHTML=''; return; }
+  const last=open[open.length-1];
+  const more=open.length-1;
+  bar.innerHTML='<div class="alertbar"><div class="ab-i">!</div><div class="ab-b">'+
+    '<b>Nothing was recorded on '+
+    new Date(last.d+'T00:00:00').toLocaleDateString('en-GB',
+      {weekday:'long',day:'numeric',month:'long'})+'.</b>'+
+    (more? ' And on '+more+' earlier day'+(more>1?'s':'')+'.':'')+
+    '<span>No purchase, production or dispatch entry was made that day. '+
+    'These days stay flagged for good. Only you can sign one off, by filling in '+
+    '<b>Dismissed by</b> on the <b>Accountability</b> tab of the sheet &mdash; those '+
+    'columns are locked to your Google account.</span></div>'+
+    '<div class="ab-n">'+open.length+'</div></div>';
+}
+
+function renderAccount(d){
+  const box=$('#acc'); if(!box) return;
+  if(!d.acc){ $('#accnote').textContent='needs the sheet';
+    box.innerHTML='<div class="impwarn">The <b>Accountability</b> tab is not in the sheet '+
+      'yet, so there is nothing to show.</div>'; return; }
+  const rows=d.acc.slice(-30).reverse();
+  const bad=d.acc.filter(function(r){return r.st==='NO ENTRY';}).length;
+  const part=d.acc.filter(function(r){return r.st==='Partial';}).length;
+  $('#accnote').textContent=bad+' day'+(bad===1?'':'s')+' with nothing at all · '+
+    part+' part-recorded';
+  const cell=function(n,ok){
+    return '<td class="n">'+(ok?'<b>'+fmt(n)+'</b>':'<span class="miss">no entry</span>')+'</td>';};
+  box.innerHTML='<table><thead><tr><th>Date</th><th>Day</th>'+
+    '<th style="text-align:right">Purchase &rarr; production</th>'+
+    '<th style="text-align:right">Into packed</th>'+
+    '<th style="text-align:right">Dispatched</th><th>Status</th><th>Signed off</th>'+
+    '</tr></thead><tbody>'+
+    rows.map(function(r){
+      const rest=(r.st==='Rest day'||r.st==='Today');
+      let st='<span class="pill ok">'+r.st+'</span>';
+      if(r.st==='NO ENTRY') st='<span class="pill late">no entry all day</span>';
+      else if(r.st==='Partial') st='<span class="pill warn">part recorded</span>';
+      else if(rest) st='<span class="pill">'+r.st+'</span>';
+      return '<tr><td class="mono">'+
+        new Date(r.d+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+
+        '</td><td class="dim">'+r.day+'</td>'+
+        (rest?'<td class="n dim">&mdash;</td><td class="n dim">&mdash;</td><td class="n dim">&mdash;</td>'
+             :cell(r.prod,r.prod>0)+cell(r.pack,r.pack>0)+cell(r.ship,r.ship>0))+
+        '<td>'+st+'</td><td class="dim">'+
+        (r.by? rpEsc(r.by)+(r.why?' &mdash; '+rpEsc(r.why):'') : (r.st==='NO ENTRY'?'—':''))+
+        '</td></tr>';}).join('')+'</tbody></table>'+
+    '<div class="impwarn">A day shows <b>part recorded</b> when one side entered and the '+
+    'other did not &mdash; the two number columns say which. That is not always a failure: '+
+    'some days no material arrives. A day with <b>nothing at all</b> is the one that raises '+
+    'the alert.</div>';
+}
+
+function renderSpot(d){
+  const box=$('#spot'); if(!box) return;
+  const wk=isoWeek(new Date());
+  const rec=(d.spot&&d.spot[wk])?d.spot[wk]:null;
+  const pick=weekPick((d.mv&&d.mv.log)||[],wk);
+  $('#spotnote').textContent=wk;
+
+  if(!pick){
+    box.innerHTML='<div class="impwarn">No movement has been recorded this week yet, so '+
+      'there is nothing to check. The entry to verify is chosen once there is a week of '+
+      'log to choose from.</div>';
+    return;
+  }
+  const done=rec&&rec.verdict;
+  const bad=done&&/not|no|fail|wrong|differ/i.test(rec.verdict);
+  const head='<div class="spotcard'+(done?(bad?' bad':' done'):'')+'">'+
+    '<div class="sc-k">Go and count this</div>'+
+    '<div class="sc-v">'+fmt(pick.chg)+' &times; <span class="mono">'+rpEsc(pick.code)+'</span></div>'+
+    '<div class="sc-d">'+rpEsc(pick.desc||'')+'</div>'+
+    '<table class="sc-t"><tbody>'+
+    '<tr><td>Order</td><td class="mono">'+rpEsc(pick.order)+'</td></tr>'+
+    '<tr><td>Recorded as</td><td>'+rpEsc(pick.stage)+'</td></tr>'+
+    '<tr><td>On</td><td>'+new Date(pick.d+'T00:00:00').toLocaleDateString('en-GB',
+      {weekday:'long',day:'numeric',month:'long'})+'</td></tr>'+
+    '</tbody></table></div>';
+
+  let state;
+  if(!done){
+    state='<div class="impwarn"><b>Not checked yet.</b> Go and count the pieces yourself, '+
+      'then open the <b>Spot Checks</b> tab in the sheet, find the row for <b>'+wk+'</b>, '+
+      'and fill in what you found. Those columns are locked to your Google account, so '+
+      'nobody else can close it.</div>';
+  }else if(bad){
+    state='<div class="impwarn bad"><b>Did not match.</b> You found '+rpEsc(rec.found)+
+      ' against '+fmt(pick.chg)+' recorded'+(rec.note?' &mdash; '+rpEsc(rec.note):'')+
+      '. This stays on the record.</div>';
+  }else{
+    state='<div class="impwarn good"><b>Checked and matched.</b>'+
+      (rec.on?' '+new Date(rec.on+'T00:00:00').toLocaleDateString('en-GB',
+        {day:'numeric',month:'long'}):'')+
+      (rec.note?' &mdash; '+rpEsc(rec.note):'')+'</div>';
+  }
+
+  /* how the checks have gone so far */
+  let hist='';
+  if(d.spot){
+    const past=[];
+    for(const k in d.spot) if(d.spot[k].verdict) past.push(d.spot[k]);
+    past.sort(function(a,b){ return a.w<b.w?1:-1; });
+    if(past.length){
+      const miss=past.filter(function(r){return /not|no|fail|wrong|differ/i.test(r.verdict);}).length;
+      hist='<div class="card" style="margin-top:12px"><div class="ch" style="display:flex;'+
+        'justify-content:space-between"><h3 style="margin:0;font-size:11px;letter-spacing:.15em;'+
+        'text-transform:uppercase">Checks so far</h3><span style="font-size:10.5px;color:var(--dim)">'+
+        past.length+' done · '+miss+' did not match</span></div>'+
+        '<table><thead><tr><th>Week</th><th>Checked</th><th>Found</th><th>Verdict</th>'+
+        '<th>Note</th></tr></thead><tbody>'+
+        past.slice(0,12).map(function(r){
+          const b=/not|no|fail|wrong|differ/i.test(r.verdict);
+          return '<tr><td class="mono">'+rpEsc(r.w)+'</td><td class="dim">'+rpEsc(r.on||'')+
+            '</td><td class="n">'+rpEsc(r.found||'')+'</td><td>'+
+            (b?'<span class="pill late">':'<span class="pill ok">')+rpEsc(r.verdict)+'</span></td>'+
+            '<td class="dim">'+rpEsc(r.note||'')+'</td></tr>';}).join('')+
+        '</tbody></table></div>';
+    }
+  }
+  box.innerHTML=head+state+hist;
+}
 
 /* ---- the four things that happen to a piece, in order ---- */
 var MV_FLOW = [
@@ -2676,6 +2932,9 @@ function render(d){
   const fs=flowStats(d);
   renderMoveTop(fs);
   renderMoveTables(fs);
+  renderAlertBar(d);
+  renderAccount(d);
+  renderSpot(d);
   renderMoveDay(fs);
   renderMoveDept(fs);
   renderMoveLead(fs);
@@ -5733,7 +5992,7 @@ async function getViaTabs(id,fetchTab){
   const Sheets={Orders:orders}, SheetNames=['Orders'];
   const got=await Promise.all(names.concat(['Sampling','Targets','Daily Output',
       'Process Map','S Output','F Output','C Output','RF Output',
-      'Movement Snapshot','Movement Log'])
+      'Movement Snapshot','Movement Log','Accountability','Spot Checks'])
     .map(n=>fetchTab(id,n).then(s=>[n,s]).catch(()=>null)));
   got.forEach(x=>{ if(x){Sheets[x[0]]=x[1]; SheetNames.push(x[0]);} });
   return {wb:{SheetNames,Sheets},sig:SheetNames.length+':'+JSON.stringify(g).length};
